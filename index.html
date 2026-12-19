@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anything but that</title>
+<meta name="claude:search" content="A party word-guessing game for PC and phone, like Heads Up or Taboo. Friends describe a word without saying it. On a PC, arrow keys mark it correct or incorrect; on a phone, tilt or tap. Two named teams take turns in a single round, best of three or best of five, with scores kept between rounds. Twelve illustrated categories, from animals to video games, and an adjustable clock. Bright yellow game-show look with big chunky lettering.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light;--ink:#25103a;--sun:#ffcf33;--paper:#fffaf0;--hot:#e8265f;--yes:#0c8a48;--no:#d42a2a;--cat:#ff7a3d;--t0:#d81b56;--t1:#2352cf;--big:"Lilita One",Impact,"Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:500 17px/1.5 Figtree,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,legend{font-family:var(--big);font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
+.btn{min-height:48px;padding:8px 20px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:800;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:hover{background:#fff1bd}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+.btn.go{background:var(--hot);color:#fff;font:400 30px/1.05 var(--big);padding:16px 40px;border-radius:20px}
+.btn.go:hover{background:#cf1a50}
+
+/* Home */
+#home{min-height:100%;display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+.poster{background:var(--cat);display:flex;flex-direction:column;overflow:hidden;transition:background .25s}
+.poster header{padding:32px 36px 0}
+.poster h1{font-size:clamp(38px,4.3vw,64px)}
+.poster header p{margin-top:10px;font-weight:700;max-width:34ch}
+.poster svg{flex:1;width:100%;min-height:260px;display:block}
+#sign{font-family:var(--big)}
+.setup{padding:32px clamp(18px,3.4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:20px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-size:28px;margin-bottom:14px;padding:0}
+#cats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+#cats label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-height:116px;padding:10px 4px 8px;border:3px solid var(--ink);border-radius:18px;background:var(--c);text-align:center;font-size:16px;font-weight:800;line-height:1.15;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+#cats label:hover{transform:translateY(-4px);box-shadow:0 9px 0 var(--ink)}
+#cats input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+#cats svg{width:54px;height:54px}
+#cats span{min-height:2.3em;display:grid;place-items:center}
+#cats label:has(:checked){transform:translateY(5px);box-shadow:0 0 0 var(--ink),0 0 0 5px #fff,0 0 0 9px var(--ink)}
+#cats label:has(:focus-visible){outline:4px solid var(--hot);outline-offset:10px}
+.clock{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:center}
+.clock output{font:400 76px/1 var(--big);min-width:2.2em;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.row .btn{min-width:48px}
+#presets .btn[aria-pressed=true]{background:var(--ink);color:#fff}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border:3px solid var(--ink);border-radius:9px;background:#fff}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;border:3px solid var(--ink);background:var(--hot)}
+input[type=range]::-moz-range-track{height:8px;border:3px solid var(--ink);border-radius:9px;background:#fff}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:3px solid var(--ink);background:var(--hot)}
+
+button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+#formats{display:flex;flex-wrap:wrap;gap:12px}
+#formats label{position:relative;display:grid;place-items:center}
+#formats input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+#formats label:has(:checked){background:var(--ink);color:#fff}
+#formats label:has(:focus-visible){outline:4px solid var(--hot);outline-offset:3px}
+#status{flex:1 1 260px;font-weight:800;line-height:1.3}
+#teams{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.team{flex:1 1 200px;display:flex;align-items:center;gap:10px;border:3px solid var(--ink);border-radius:14px;padding:0 14px;color:#fff}
+.team input{flex:1;width:100%;height:46px;border:0;background:none;font:400 22px/1 var(--big);color:#fff;outline:0}
+.team:focus-within{outline:4px solid var(--ink);outline-offset:3px}
+.team span{flex:none;font-weight:800;font-size:15px}
+.t0{background:var(--t0)}.t1{background:var(--t1)}
+
+/* Play */
+#play{height:100%;min-height:480px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--cat);overflow:hidden;position:relative}
+#play:focus{outline:0}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:18px 28px}
+.top .row:last-child{justify-content:flex-end}
+#playcat{font:400 24px/1.15 var(--big)}
+.chip{display:inline-block;color:#fff;border:3px solid var(--ink);border-radius:12px;padding:6px 14px;font:400 24px/1.1 var(--big);overflow-wrap:anywhere}
+#play .chip{margin-bottom:6px}
+#count .chip{font-size:40px;border-color:#fff;padding:10px 26px;border-radius:18px}
+#time{font:400 clamp(64px,10vh,104px)/1 var(--big);text-align:center;min-width:2.4em;font-variant-numeric:tabular-nums}
+#bar{position:absolute;inset:0 auto auto 0;height:10px;width:100%;background:var(--ink);transform-origin:left}
+#play.low #time{background:var(--ink);color:#fff;border-radius:22px;padding:4px 16px}
+.mid{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,5fr) minmax(130px,1fr);align-items:center;gap:24px;padding:0 28px}
+.key{display:flex;flex-direction:column;align-items:center;gap:14px;border:0;background:none;font:400 26px/1 var(--big);cursor:pointer;padding:8px;border-radius:20px}
+.key i{display:grid;place-items:center;width:112px;height:112px;border:4px solid var(--ink);border-radius:24px;color:#fff;box-shadow:0 10px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.key svg{width:60px;height:60px}
+#no i{background:var(--no)}#yes i{background:var(--yes)}
+.key:active i,.key.hit i{transform:translateY(10px);box-shadow:0 0 0 var(--ink)}
+#card{height:min(100%,560px);background:var(--paper);border:5px solid var(--ink);border-radius:36px;box-shadow:0 14px 0 var(--ink);display:grid;place-items:center;padding:28px;text-align:center;overflow:hidden}
+#word{font:400 100px/1.02 var(--big);max-width:100%}
+#card.in{animation:in .22s ease-out}
+@keyframes in{from{transform:translateY(50px) scale(.92);opacity:0}}
+#card.yes{background:var(--yes);color:#fff}#card.no{background:var(--no);color:#fff}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;padding:30px 28px 20px;font-weight:700}
+kbd{font:800 14px/1 Figtree,sans-serif;border:2px solid var(--ink);border-radius:7px;padding:4px 8px;background:#fff;margin-right:4px;color:var(--ink)}
+.veil{position:absolute;inset:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;padding:24px}
+.veil h2{font-size:clamp(36px,5vw,64px)}
+.veil p{font-size:21px;max-width:46ch}
+.veil .btn{color:var(--ink)}.veil .btn.go{color:#fff}
+#count b{font:400 min(34vh,300px)/1 var(--big);color:var(--sun)}
+
+/* Results */
+#done{min-height:100%;display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+.score{background:var(--cat);padding:40px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px}
+.score h2{font-size:44px}
+#total{font:400 min(32vh,260px)/.9 var(--big)}
+.score h2{overflow-wrap:anywhere;text-wrap:balance}.score p{text-wrap:balance}
+#total.duo{font-size:min(22vh,11vw,170px)}
+#board{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:30px}
+#board section{border:4px solid var(--ink);border-radius:22px;padding:16px 20px;color:#fff;box-shadow:0 7px 0 var(--ink)}
+#board h3{font:400 26px/1.1 var(--big);margin:0 0 6px;overflow-wrap:anywhere}
+#board strong{font:400 64px/1 var(--big);display:block}
+#board p{font-weight:700}
+.pips{display:flex;gap:8px;margin:12px 0 8px}
+.pips i{width:26px;height:26px;border-radius:50%;border:3px solid #fff}.pips i.on{background:var(--sun)}
+.score p{font-size:20px;font-weight:700}
+.score .row{justify-content:center}
+.list{padding:40px clamp(18px,3.4vw,56px);max-height:100vh;overflow:auto}
+.list h2{font-size:32px}.list>p{margin:8px 0 18px}
+#words{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px 14px}
+#words button,#words div{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:8px 14px;border:3px solid var(--ink);border-radius:13px;background:#fff;font-weight:800;line-height:1.2}
+#words button{cursor:pointer}
+#words button:hover{background:#fff1bd}
+#words small{font-size:14px;color:#fff;background:var(--no);border-radius:8px;padding:3px 9px;flex:none}
+#words .ok small{background:var(--yes)}#words div small{background:var(--ink)}
+
+@media(max-height:800px) and (min-width:821px){.setup{padding-block:18px;gap:14px}legend{margin-bottom:12px}#cats label{min-height:108px}#cats svg{width:48px;height:48px}}
+@media(max-width:1000px){#cats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:820px){#home,#done{grid-template-columns:minmax(0,1fr)}.poster svg{max-height:300px}#cats{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.list{max-height:none}
+.mid{grid-template-columns:1fr 1fr}#card{grid-column:1/-1;grid-row:1;height:34vh}.key i{width:80px;height:80px}.clock{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:1fr auto;padding:18px 16px}#playcat{display:none}}
+.ontouch,.touch .onpc{display:none!important}.touch .ontouch{display:revert!important}
+button,label,input{touch-action:manipulation}
+body.inplay{background:var(--cat)}
+#controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#ready .ways{display:flex;gap:16px}
+#ready .ways div{display:grid;justify-items:center;gap:6px;width:150px;padding:14px 8px;border:3px solid #fff;border-radius:18px;font:400 20px/1.1 var(--big)}
+#ready .ways .y{background:var(--yes)}#ready .ways .n{background:var(--no)}
+.touch #play{height:100dvh;min-height:0;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+.touch .foot{display:none}.touch .mid{padding-bottom:26px}
+.tilt #no,.tilt #yes,.touch.tilt #undo{display:none!important}
+.tilt .mid{display:block}.tilt #card{height:100%}
+@media(max-width:820px){
+#cats{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.poster header{padding:22px 18px 8px}.poster svg{min-height:0;height:230px;flex:none}
+#total.duo{font-size:min(24vw,170px)}.score,.list{padding:28px 18px}#board{gap:10px}#board section{padding:14px}
+.touch .setup{padding-bottom:0}
+.touch #go{position:sticky;bottom:0;z-index:2;background:var(--sun);margin:0 -18px;padding:12px 18px 18px;flex-wrap:nowrap}.touch #go .go{flex:1;font-size:26px;padding:16px 12px}
+.touch .top{grid-template:"a b" auto "t t" auto/minmax(0,1fr) auto;padding:18px 16px 12px}.touch #time{grid-area:t;justify-self:center}.touch #play .chip{font-size:19px;margin:0}
+.touch .mid{padding-inline:16px}.touch:not(.tilt) .mid{grid-template-rows:minmax(0,1fr) auto}.touch:not(.tilt) #card{height:100%}#card{padding:16px}
+}
+@media(max-height:500px) and (orientation:landscape){
+.touch #home{grid-template-columns:minmax(0,1fr)}.touch .poster svg{display:none}.touch .poster header{padding:14px 18px}.touch #cats{grid-template-columns:repeat(6,minmax(0,1fr))}
+.touch .top{grid-template:auto/1fr auto 1fr;padding:16px 16px 8px}.touch #time{grid-area:auto;font-size:44px}.touch #playcat{display:none}.touch #play .chip{font-size:18px;margin:0}
+.touch .mid{gap:12px;padding:0 16px 20px}.touch:not(.tilt) .mid{grid-template:minmax(0,1fr)/92px minmax(0,1fr) 92px}.touch:not(.tilt) #card{grid-area:auto}
+#card{padding:12px;border-radius:24px;box-shadow:0 8px 0 var(--ink)}.key{font-size:18px;gap:10px;padding:4px}.key i{width:72px;height:72px;box-shadow:0 7px 0 var(--ink)}
+.veil{gap:10px;padding:12px}.veil h2{font-size:32px}.veil p{font-size:16px}#count b{font-size:110px}#count .chip,#ready .chip{font-size:22px;padding:5px 16px}#ready .ways div{display:flex;width:auto;padding:6px 14px}#ready .ways svg{width:28px;height:28px}.veil .btn.go{font-size:22px;padding:10px 24px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="home">
+  <section class="poster">
+    <header>
+      <h1>Anything but that</h1>
+      <p class="onpc">One player looks away from the screen. Everyone else describes the word without ever saying it.</p>
+      <p class="ontouch">One player guesses. Everyone else sees the word and describes it without ever saying it.</p>
+    </header>
+    <svg viewBox="0 0 500 480" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A player wearing a headband that holds a card with the chosen category">
+      <circle cx="250" cy="330" r="235" fill="#fff" opacity=".22"/>
+      <path d="M60 480c10-70 70-96 136-104h108c66 8 126 34 136 104z" fill="#25103a"/>
+      <path d="M304 376c66 8 126 34 136 104H330z" fill="#170823"/>
+      <path d="M210 340h80v48c-14 26-66 26-80 0z" fill="#b96a45"/>
+      <path d="M128 250c-18-100 40-160 122-160s140 60 122 160l-8 60H136z" fill="#4a2145"/>
+      <ellipse cx="148" cy="268" rx="18" ry="26" fill="#c9774f"/><ellipse cx="352" cy="268" rx="18" ry="26" fill="#b96a45"/>
+      <path d="M152 210h196v60c0 64-42 104-98 104s-98-40-98-104z" fill="#e39468"/>
+      <path d="M300 210h48v60c0 64-42 104-98 104 40-22 56-84 50-164z" fill="#c9774f"/>
+      <path d="M176 246q22-18 44-4M280 242q22-14 44 4" stroke="#4a2145" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <ellipse cx="200" cy="270" rx="17" ry="19" fill="#fff"/><ellipse cx="300" cy="270" rx="17" ry="19" fill="#fff"/>
+      <circle cx="203" cy="262" r="9" fill="#25103a"/><circle cx="297" cy="262" r="9" fill="#25103a"/>
+      <path d="M250 274q-14 24 4 26" stroke="#a85a38" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M212 318q40 14 78-4-6 38-40 38-32 0-38-34z" fill="#25103a"/><path d="M226 340q24-12 48-2-10 14-24 14t-24-12z" fill="#e8265f"/>
+      <path d="M134 190q116 26 232 0v28q-116 26-232 0z" fill="#e8265f"/>
+      <path d="M84 60h344a14 14 0 0 1 14 14v124a14 14 0 0 1-14 14H84z" fill="#25103a" opacity=".35"/>
+      <g transform="rotate(-3 250 130)"><rect x="70" y="50" width="360" height="148" rx="20" fill="#fffaf0" stroke="#25103a" stroke-width="7"/>
+      <text id="sign" x="250" y="126" text-anchor="middle" dominant-baseline="middle" font-size="50" fill="#25103a">Animals</text></g>
+    </svg>
+  </section>
+  <section class="setup">
+    <fieldset><legend>Pick a category</legend><div id="cats"></div></fieldset>
+    <div class="clock">
+      <output id="dur" for="secs">1:00</output>
+      <div>
+        <label for="secs"><b id="lenlabel">Time per turn</b></label>
+        <input type="range" id="secs" min="10" max="300" step="5" value="60">
+      </div>
+      <div class="row" id="presets" style="grid-column:1/-1"></div>
+    </div>
+    <fieldset id="formatbox" aria-label="Match length"><div id="formats"></div></fieldset>
+    <div class="row" id="live" hidden><p id="status"></p><button class="btn" id="endmatch">End match</button></div>
+    <div id="teams">
+      <div class="team t0"><input id="name0" maxlength="16" aria-label="First team name" autocomplete="off" spellcheck="false"><span id="won0"></span></div>
+      <div class="team t1"><input id="name1" maxlength="16" aria-label="Second team name" autocomplete="off" spellcheck="false"><span id="won1"></span></div>
+      <button class="btn" id="resetwins" hidden>Reset wins</button>
+    </div>
+    <div class="ontouch"><div id="controls" role="group" aria-label="How to answer"><button class="btn" data-ctl="tilt">Tilt to answer</button><button class="btn" data-ctl="tap">Tap to answer</button></div></div>
+    <div class="row" id="go">
+      <button class="btn go" id="start">Start round</button>
+      <button class="btn" data-sound></button>
+      <button class="btn onpc" data-full>Full screen</button>
+    </div>
+  </section>
+</main>
+
+<main id="play" tabindex="-1" hidden>
+  <div id="bar"></div>
+  <div class="top">
+    <div><div class="chip" id="playteam"></div><div id="playcat"></div></div>
+    <div id="time" role="timer"></div>
+    <div class="row"><button class="btn ontouch" id="undo">Undo</button><button class="btn" id="pause">Pause</button></div>
+  </div>
+  <div class="mid">
+    <button class="key" id="no"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5m6-7-7 7 7 7"/></svg></i>Incorrect<span id="nno">0</span></button>
+    <div id="card"><div id="word" aria-live="polite"></div></div>
+    <button class="key" id="yes"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-7 7 7-7 7"/></svg></i>Correct<span id="nyes">0</span></button>
+  </div>
+  <div class="foot"><span><kbd>Space</kbd> pause</span><span><kbd>Backspace</kbd> undo last answer</span></div>
+  <div class="veil" id="count" hidden><div class="chip" id="countteam"></div><h2 id="counthead">Guesser, look away!</h2><b id="n">3</b><p>Everyone else: describe the word, but never say it.</p><p class="onpc"><kbd>←</kbd> incorrect &nbsp; <kbd>→</kbd> correct</p></div>
+  <div class="veil" id="ready" hidden><div class="chip" id="readyteam"></div><h2 id="readyhead"></h2><p id="readytext"></p>
+    <div class="ways" id="ways"><div class="y"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-7-6 7 7 7-7"/></svg><span>Tilt down: correct</span></div><div class="n"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5m-7 6 7-7 7 7"/></svg><span>Tilt up: incorrect</span></div></div>
+    <div class="row"><button class="btn go" id="usetap">Play with taps</button><button class="btn" id="back">Back</button></div></div>
+  <div class="veil" id="paused" hidden><h2>Paused</h2><p>The word is hidden until you resume.</p>
+    <div class="row"><button class="btn go" id="resume">Resume</button><button class="btn" id="quit">Quit round</button><button class="btn" data-sound></button></div></div>
+</main>
+
+<main id="done" hidden>
+  <section class="score">
+    <h2 id="donetitle">Time’s up!</h2><div id="total">0</div><p id="sum"></p>
+    <div class="row"><button class="btn go" id="again">Play again</button><button class="btn" id="change">Change category</button></div>
+  </section>
+  <section class="list"><div id="board"></div><h2>The words</h2><p>Made a wrong call? Click a word to switch it.</p><ul id="words"></ul></section>
+</main>
+
+<script>
+{
+const I='stroke="#25103a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+// To add words, put them in the list separated by |
+const CATS=[
+{id:'animals',name:'Animals',c:'#ff8a4c',svg:`<g fill="#fff" ${I}><ellipse cx="10" cy="22" rx="5" ry="7"/><ellipse cx="19" cy="12" rx="5" ry="7"/><ellipse cx="30" cy="12" rx="5" ry="7"/><ellipse cx="39" cy="22" rx="5" ry="7"/><path d="M24 22c8 0 14 9 13 15s-8 5-13 5-12 1-13-5 5-15 13-15z"/></g>`,
+w:'Elephant|Penguin|Kangaroo|Giraffe|Octopus|Crocodile|Hedgehog|Flamingo|Chameleon|Dolphin|Porcupine|Gorilla|Butterfly|Sloth|Cheetah|Polar bear|Peacock|Skunk|Jellyfish|Raccoon|Hamster|Ostrich|Lobster|Wolf|Camel|Platypus|Bumblebee|Owl|Rattlesnake|Panda|Seahorse|Moose|Parrot|Great white shark|Squirrel|Goldfish|Rhinoceros|Meerkat|Tortoise|Bat|Tiger|Zebra|Koala|Hippopotamus|Beaver|Swan|Scorpion|Walrus|Armadillo|Bald eagle|Orangutan|Ladybug|Starfish|Turkey|Donkey|Vulture|Iguana|Otter|Poodle|Tarantula|Killer whale|Woodpecker|Guinea pig|Reindeer|Snail|Hummingbird|Coyote|Toucan|Anteater|Stingray|Chihuahua|Rooster|Praying mantis|Llama|Mosquito|Pufferfish|Hyena|Grizzly bear|Firefly|Piranha'},
+{id:'movies',name:'Movies',c:'#8fb8ff',svg:`<g ${I}><rect x="5" y="20" width="38" height="23" rx="3" fill="#fff"/><path d="M5 20 3 11l37-7 2 9z" fill="#25103a"/><path d="m12 10 6 7m5-9 6 7m5-9 5 7" stroke="#fff"/><path d="m20 26 10 6-10 6z" fill="#e8265f"/></g>`,
+w:'Titanic|Jurassic Park|The Lion King|Star Wars|Finding Nemo|The Matrix|Home Alone|Jaws|Frozen|Shrek|Toy Story|Back to the Future|The Wizard of Oz|Ghostbusters|Avatar|Rocky|E.T.|Forrest Gump|The Godfather|Grease|Black Panther|Barbie|Top Gun|Mean Girls|Inception|King Kong|Pirates of the Caribbean|The Incredibles|Elf|Men in Black|Gladiator|Psycho|Dirty Dancing|The Hunger Games|Up|Mary Poppins|Cast Away|Beetlejuice|The Shining|Moana|Harry Potter|The Terminator|Aladdin|Indiana Jones|Ratatouille|Spider-Man|The Karate Kid|Alien|Monsters, Inc.|Ferris Bueller’s Day Off|The Sound of Music|Pulp Fiction|Finding Dory|Legally Blonde|The Avengers|Die Hard|Cars|Pretty Woman|Mission: Impossible|Encanto|The Lord of the Rings|School of Rock|The Exorcist|Ice Age|Mrs. Doubtfire|The Princess Bride|Dune|Beauty and the Beast|The Notebook|Scream|Coco|Oppenheimer|Night at the Museum|Kung Fu Panda|The Truman Show|Bambi|Edward Scissorhands|Despicable Me|Saving Private Ryan|Singin’ in the Rain'},
+{id:'food',name:'Food and drink',c:'#ff9db0',svg:`<g ${I}><path d="M4 12Q24 0 44 12L25 45z" fill="#ffcf33"/><path d="M4 12Q24 0 44 12l-3 5Q24 7 7 17z" fill="#c9774f"/><circle cx="18" cy="20" r="3.5" fill="#e8265f"/><circle cx="30" cy="21" r="3.5" fill="#e8265f"/><circle cx="24" cy="31" r="3.5" fill="#e8265f"/></g>`,
+w:'Pizza|Spaghetti|Pancakes|Sushi|Guacamole|Popcorn|Cheeseburger|Ice cream|Watermelon|Hot chocolate|Taco|Pretzel|Lasagna|Avocado|Birthday cake|French fries|Peanut butter|Garlic bread|Lemonade|Pineapple|Scrambled eggs|Marshmallow|Cotton candy|Croissant|Maple syrup|Espresso|Broccoli|Fortune cookie|Meatballs|Banana split|Pickle|Oyster|Waffle|Milkshake|Hot dog|Nachos|Coconut|Mashed potatoes|Bubble tea|Wasabi|Grilled cheese|Chicken nuggets|Apple pie|Burrito|Cheesecake|Bacon|Ketchup|Chocolate chip cookie|Sandwich|Onion rings|Macaroni and cheese|Dumplings|Strawberry|Caesar salad|Corn on the cob|Donut|Orange juice|Ramen|Hummus|Gingerbread man|Candy cane|Baked potato|Cinnamon roll|Jelly beans|Lobster roll|Trail mix|Honey|Cauliflower|Kebab|Brownie|Cereal|Iced tea|Curry|Tomato soup|Hot sauce|Grapes|Beef jerky|Turkey leg|Root beer float|Paella'},
+{id:'sports',name:'Sports and games',c:'#6fd3c4',svg:`<g ${I} fill="none"><circle cx="24" cy="24" r="20" fill="#ff8a4c"/><path d="M24 4v40M4 24h40M9 10c10 8 10 20 0 28M39 10c-10 8-10 20 0 28"/></g>`,
+w:'Basketball|Bowling|Surfing|Chess|Gymnastics|Boxing|Ice hockey|Golf|Monopoly|Karate|Skateboarding|Archery|Hide and seek|Volleyball|Marathon|Tug of war|Table tennis|Figure skating|Poker|Scuba diving|Darts|Jenga|Baseball|Sumo wrestling|Pole vault|Twister|Horse racing|Dodgeball|Rock climbing|Scrabble|Fencing|Rowing|Snowboarding|Hopscotch|Soccer|Tennis|Musical chairs|Javelin|Pool|Arm wrestling|Badminton|Wrestling|Cricket|Checkers|Triathlon|American football|Rugby|Lacrosse|Water polo|Synchronized swimming|Bobsled|Curling|Hula hooping|Paintball|Laser tag|Mini golf|Charades|Rock paper scissors|Tag|Simon says|Bingo|Dominoes|Battleship|Connect Four|Pictionary|Skydiving|Bungee jumping|Weightlifting|Relay race|Hurdles|Long jump|Cheerleading|Croquet|Frisbee|Jump rope|Trampoline|Kickball|Tic-tac-toe|Solitaire|Parkour'},
+{id:'videogames',name:'Video games',c:'#d3ec5a',svg:`<g ${I}><path d="M14 13h20c7 0 11 8 11 17 0 9-7 10-11 3H14C10 40 3 39 3 30c0-9 4-17 11-17z" fill="#fff"/><path d="M15 19v9m-4.500-4.500h9" stroke-width="4"/><circle cx="31" cy="26" r="2.500" fill="#e8265f"/><circle cx="36" cy="20" r="2.500" fill="#e8265f"/></g>`,
+w:'Minecraft|Super Mario Bros.|Tetris|Pac-Man|Fortnite|The Legend of Zelda|Pokémon|Sonic the Hedgehog|Grand Theft Auto|Call of Duty|Among Us|Roblox|The Sims|Candy Crush|Angry Birds|Mario Kart|Wii Sports|Donkey Kong|Space Invaders|Street Fighter|Mortal Kombat|Halo|Animal Crossing|Guitar Hero|Dance Dance Revolution|Pong|Frogger|Flappy Bird|Temple Run|Fruit Ninja|World of Warcraft|League of Legends|Overwatch|Portal|Resident Evil|Final Fantasy|Tomb Raider|Assassin’s Creed|God of War|The Last of Us|Red Dead Redemption|Skyrim|Elden Ring|Dark Souls|Stardew Valley|Rocket League|Super Smash Bros.|Kirby|Crash Bandicoot|Five Nights at Freddy’s|Plants vs. Zombies|Minesweeper|Snake|Asteroids|The Oregon Trail|SimCity|Doom|Metal Gear Solid|Cuphead|Undertale|Hollow Knight|Splatoon|Luigi’s Mansion|Metroid|Mega Man|Counter-Strike|Apex Legends|Cyberpunk 2077|BioShock|Fallout|Tony Hawk’s Pro Skater|Lemmings|Goat Simulator|Fall Guys|Just Dance|Duck Hunt|Subnautica|Baldur’s Gate 3|Farmville|Wordle'},
+{id:'famous',name:'Famous people',c:'#ffe98a',svg:`<path d="m24 3 6.500 13.500 14.500 2-10.500 10.500 2.500 15L24 37l-13 7 2.500-15L3 18.500l14.500-2z" fill="#e8265f" ${I}/>`,
+w:'Albert Einstein|Beyoncé|William Shakespeare|Taylor Swift|Cleopatra|Elvis Presley|Oprah Winfrey|Leonardo da Vinci|Serena Williams|Marilyn Monroe|Michael Jackson|Abraham Lincoln|Lionel Messi|Queen Elizabeth II|Dwayne Johnson|Frida Kahlo|Neil Armstrong|Charlie Chaplin|Nelson Mandela|Lady Gaga|Vincent van Gogh|Muhammad Ali|Marie Curie|Tom Hanks|Napoleon|Walt Disney|Amelia Earhart|Usain Bolt|Mozart|Rihanna|Steve Jobs|Julius Caesar|Dolly Parton|Martin Luther King Jr.|Will Smith|Pablo Picasso|Michael Jordan|Stephen King|Gandhi|Adele|Princess Diana|Barack Obama|Tom Cruise|Stephen Hawking|Cristiano Ronaldo|Madonna|George Washington|Freddie Mercury|Morgan Freeman|Rosa Parks|Isaac Newton|Simone Biles|Elton John|Arnold Schwarzenegger|Joan of Arc|LeBron James|Audrey Hepburn|Bob Marley|Winston Churchill|Gordon Ramsay|Anne Frank|Christopher Columbus|Meryl Streep|Tiger Woods|David Beckham|Bruce Lee|Snoop Dogg|Harry Houdini|Ludwig van Beethoven|Zendaya|Jackie Chan|Charles Darwin|Galileo|Michelle Obama|Agatha Christie|Leonardo DiCaprio|Lady Godiva|Benjamin Franklin|Ariana Grande|Keanu Reeves'},
+{id:'characters',name:'Characters',c:'#ff7d74',svg:`<g ${I}><path d="M3 14q21 10 42 0c2 16-5 25-13 22-4-1-5-5-8-5s-4 4-8 5C8 39 1 30 3 14z" fill="#25103a"/><path d="M10 23q8-1 10 5-8 3-10-5zM38 23q-8-1-10 5 8 3 10-5z" fill="#fff" stroke="none"/></g>`,
+w:'Batman|Mickey Mouse|Darth Vader|SpongeBob SquarePants|Sherlock Holmes|Homer Simpson|Superman|Cinderella|Scooby-Doo|Winnie the Pooh|Bugs Bunny|Dracula|Santa Claus|Wonder Woman|Harry Potter|Elsa|The Hulk|Buzz Lightyear|Peter Pan|Captain Jack Sparrow|Yoda|Robin Hood|The Grinch|James Bond|Tarzan|Snow White|Kermit the Frog|Miss Piggy|Hermione Granger|Voldemort|The Joker|Iron Man|Pinocchio|Donald Duck|Goofy|Garfield|Snoopy|Charlie Brown|Popeye|Pikachu|Frankenstein’s monster|The Mad Hatter|Alice in Wonderland|Willy Wonka|Gandalf|Gollum|Captain America|Thor|Black Widow|Chewbacca|Princess Leia|R2-D2|Cookie Monster|Big Bird|Elmo|Dora the Explorer|Barney|Bart Simpson|Fred Flintstone|Tom and Jerry|The Pink Panther|The Little Mermaid|Maleficent|Cruella de Vil|Captain Hook|Tinker Bell|Woody|Simba|The Tooth Fairy|The Easter Bunny|Little Red Riding Hood|Goldilocks|Humpty Dumpty|Zorro|Wolverine|Deadpool|Katniss Everdeen|Wednesday Addams|The Cat in the Hat|Paddington Bear'},
+{id:'places',name:'Places and landmarks',c:'#a6d96a',svg:`<g ${I}><path d="M24 45S8 30 8 19a16 16 0 0 1 32 0c0 11-16 26-16 26z" fill="#e8265f"/><circle cx="24" cy="19" r="7" fill="#fff"/></g>`,
+w:'Eiffel Tower|Grand Canyon|Egypt|Great Wall of China|Hawaii|Statue of Liberty|Australia|Las Vegas|Mount Everest|Venice|Antarctica|Big Ben|Niagara Falls|Tokyo|The Moon|Leaning Tower of Pisa|Amazon rainforest|Hollywood|Stonehenge|Brazil|Times Square|Taj Mahal|Sahara Desert|Colosseum|Iceland|Mount Rushmore|Golden Gate Bridge|Bermuda Triangle|Mexico|North Pole|Paris|Machu Picchu|The White House|Switzerland|Area 51|Great Barrier Reef|India|Disneyland|Loch Ness|Texas|New York City|London|Rome|Pompeii|Pyramids of Giza|Buckingham Palace|Sydney Opera House|Alaska|Yellowstone|Central Park|Greenland|Amsterdam|Rio de Janeiro|Dubai|Mars|Jamaica|The Pentagon|Empire State Building|Death Valley|Silicon Valley|Notre-Dame|Madagascar|Easter Island|Transylvania|The Louvre|Dead Sea|Mount Fuji|Panama Canal|Vatican City|New Orleans|Alcatraz|Galápagos Islands|Scotland|The Bahamas|Hong Kong|Ireland|Atlantis|San Francisco|Nile River|Wall Street'},
+{id:'jobs',name:'Jobs',c:'#c9a7f5',svg:`<g ${I}><path d="M17 14V8h14v6" fill="none"/><rect x="4" y="14" width="40" height="28" rx="4" fill="#ff8a4c"/><path d="M4 27h40"/><rect x="19" y="22" width="10" height="10" rx="2" fill="#ffcf33"/></g>`,
+w:'Firefighter|Dentist|Astronaut|Librarian|Plumber|Magician|Lifeguard|Hairdresser|Detective|Pilot|Beekeeper|Lumberjack|Judge|Photographer|Farmer|Ballerina|Surgeon|Mail carrier|Referee|Chef|Tattoo artist|Zookeeper|Electrician|Flight attendant|Clown|Bus driver|Archaeologist|Waiter|Stand-up comedian|Fisherman|Weather forecaster|Babysitter|Security guard|Florist|Mechanic|Kindergarten teacher|Stunt double|Barista|Carpenter|Wedding planner|Police officer|Nurse|Truck driver|Lawyer|Cashier|Janitor|Baker|Journalist|Veterinarian|Construction worker|Movie director|Taxi driver|Butcher|Soldier|Accountant|Tailor|Personal trainer|Scientist|Fashion designer|Park ranger|Auctioneer|Ventriloquist|Dog walker|Bartender|Paramedic|Tour guide|Optometrist|Architect|Crossing guard|Real estate agent|Blacksmith|Air traffic controller|Private investigator|Window cleaner|Game show host|Jockey|Cowboy|Sculptor|Psychologist|Food critic'},
+{id:'house',name:'Around the house',c:'#ffb347',svg:`<g ${I}><path d="M14 5h20l8 20H6z" fill="#ffcf33"/><path d="M24 25v16" stroke-width="5"/><path d="M12 43h24" stroke-width="5"/><path d="M35 26v8" fill="none"/></g>`,
+w:'Toothbrush|Vacuum cleaner|Doorbell|Refrigerator|Pillow|Ironing board|Remote control|Shower curtain|Candle|Toaster|Umbrella|Staircase|Laundry basket|Alarm clock|Bathtub|Light bulb|Scissors|Microwave|Coat hanger|Mirror|Chimney|Smoke detector|Couch|Toilet paper|Washing machine|Garbage can|Bookshelf|Corkscrew|Screwdriver|Houseplant|Keys|Blender|Welcome mat|Ceiling fan|Rocking chair|Frying pan|Junk drawer|Duct tape|Bunk bed|Teapot|Television|Dishwasher|Hammer|Broom|Plunger|Shampoo|Curtains|Oven mitt|Extension cord|Can opener|Doorknob|Bathroom scale|Fireplace|Flashlight|Hair dryer|Lawn mower|Measuring tape|Picture frame|Soap|Sponge|Mattress|Mailbox|Garage door|Nightstand|Paper towels|Rolling pin|Sewing machine|Spatula|Thermostat|Tissue box|Water bottle|Window blinds|Ice cube tray|Wine glass|Cutting board|Bean bag chair|Fire extinguisher|Garden hose|High chair|Cheese grater'},
+{id:'music',name:'Music',c:'#ff85c8',svg:`<g ${I}><path d="M17 36V9l24-5v27" fill="none" stroke-width="5"/><path d="m17 16 24-5" stroke-width="6"/><ellipse cx="12" cy="37" rx="7" ry="5.500" fill="#fff"/><ellipse cx="36" cy="32" rx="7" ry="5.500" fill="#fff"/></g>`,
+w:'Electric guitar|Karaoke|The Beatles|Drum kit|Opera|Bohemian Rhapsody|Violin|DJ|Happy Birthday|Saxophone|Hip-hop|Headphones|Jingle Bells|Bagpipes|Country music|Harmonica|Thriller|Choir|Piano|Tambourine|Dancing Queen|Conductor|Reggae|Microphone|Baby Shark|Ukulele|Music festival|Heavy metal|Harp|Vinyl record|Air guitar|Jazz|We Will Rock You|Trumpet|Lullaby|Boy band|Accordion|Triangle|National anthem|Beatboxing|Cello|Flute|Billie Jean|Banjo|Rock band|Queen|ABBA|Country road|Maracas|Trombone|Tuba|Xylophone|Orchestra|Spice Girls|Twinkle, Twinkle, Little Star|Jukebox|Music video|Metronome|Disco|Punk rock|Rapper|Cowbell|Kazoo|Macarena|Gangnam Style|Let It Go|Stayin’ Alive|Eye of the Tiger|Mariachi band|Marching band|Music box|Cymbals|Encore|Backup singer|Radio|One-hit wonder|Y.M.C.A.|Guitar solo|Sheet music|Stairway to Heaven'},
+{id:'act',name:'Act it out',c:'#7cc9f2',svg:`<g ${I}><circle cx="25" cy="9" r="6" fill="#ffcf33"/><path d="m6 14 13 8 11-1 12-11M24 22l-2 11-10 10m10-10 12 2 3 9" fill="none" stroke-width="5"/></g>`,
+w:'Brushing your teeth|Walking a dog|Sneezing|Changing a diaper|Sleepwalking|Taking a selfie|Riding a roller coaster|Milking a cow|Parallel parking|Walking a tightrope|Blowing out candles|Stepping on a Lego|Putting on skinny jeans|Swatting a fly|Proposing marriage|Riding a horse|Getting a brain freeze|Moonwalking|Shaving|Opening a stuck jar|Threading a needle|Climbing a ladder|Sunbathing|Being a robot|Flying a kite|Eating spaghetti|Playing the drums|Getting an electric shock|Rowing a boat|Missing the bus|Building a snowman|Waking up late|Lifting weights|Chopping onions|Casting a spell|Catching a fish|Seeing a ghost|Crying at a movie|Doing yoga|Juggling|Tying your shoes|Washing a car|Changing a light bulb|Taking a shower|Walking into a spider web|Playing tennis|Hailing a taxi|Baking a cake|Painting a wall|Ice skating|Arm wrestling a friend|Sneaking out|Slipping on a banana peel|Directing traffic|Feeding a baby|Mowing the lawn|Putting in contact lenses|Riding a bicycle|Eating something sour|Being stuck in an elevator|Wrapping a present|Surfing a wave|Conducting an orchestra|Losing your keys|Getting a haircut|Popping a balloon|Carrying heavy groceries|Playing hide and seek|Pitching a tent|Doing a cartwheel|Being a zombie|Laying an egg|Hitchhiking|Winning the lottery|Getting chased by bees|Applying lipstick|Scuba diving with sharks|Falling asleep in class|Pulling a rabbit from a hat|Walking on the moon'}
+].map(c=>({...c,w:c.w.split('|')}));
+
+const $=i=>document.getElementById(i), all=s=>document.querySelectorAll(s);
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const store={get(){try{return JSON.parse(localStorage.getItem('abt-settings'))||{}}catch{return{}}},set(v){try{localStorage.setItem('abt-settings',JSON.stringify(v))}catch{}}};
+const saved=store.get();
+let cat=CATS.find(c=>c.id===saved.cat)||CATS[0];
+let secs=saved.secs>=10&&saved.secs<=300?saved.secs:60;
+let sound=saved.sound!==false;
+const decks={};
+// mode: home | count | play | paused | done
+let mode='home',word='',log=[],left=0,end=0,lock=0,lastTick=0,raf=0,countT=0,nextT=0;
+
+/* Match: each round is one turn per team, most correct words wins it. Everything is
+   worked out from the list of turns, so switching a word afterwards corrects the scores. */
+const FORMATS=[[1,'Single round'],[3,'Best of 3'],[5,'Best of 5'],[0,'No teams']];
+const DEFAULTS=['Pink team','Blue team'];
+let format=FORMATS.some(x=>x[0]===saved.format)?saved.format:1;
+let names=[0,1].map(i=>typeof saved.names?.[i]==='string'?saved.names[i].slice(0,16):DEFAULTS[i]);
+let won=[0,1].map(i=>Number.isInteger(saved.won?.[i])?saved.won[i]:0);
+let turns=Array.isArray(saved.turns)&&saved.turns.every(t=>Array.isArray(t))?saved.turns:[];
+const touch=matchMedia('(hover:none) and (pointer:coarse)').matches;
+let control=saved.control==='tap'?'tap':'tilt';
+const save=()=>store.set({cat:cat.id,secs,sound,control,format,names,won,turns});
+const team=i=>names[i].trim()||DEFAULTS[i];
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hits=t=>t.filter(l=>l.ok).length;
+const teamOf=i=>(Math.floor(i/2)+i%2)%2; // the team that goes first swaps every round
+function standing(){
+  const wins=[0,0],words=[0,0];let last=null;
+  turns.forEach((t,i)=>words[teamOf(i)]+=hits(t));
+  for(let i=0;i+1<turns.length;i+=2){
+    const s=[0,0];s[teamOf(i)]=hits(turns[i]);s[teamOf(i+1)]=hits(turns[i+1]);
+    last={s,w:s[0]===s[1]?-1:s[0]>s[1]?0:1};if(last.w>=0)wins[last.w]++;
+  }
+  const need=Math.ceil(format/2),champ=format?wins.findIndex(w=>w>=need):-1;
+  const half=turns.length%2===1;
+  return {wins,words,last,need,champ,half,next:teamOf(turns.length),round:wins[0]+wins[1]+1,tie:last?.w===-1};
+}
+const roundName=s=>(format===1?(s.tie?'Tiebreaker':'Single round'):'Round '+s.round+(s.tie?' tiebreaker':'')+', best of '+format);
+// Bank a finished match so the next one starts clean
+function bank(){const s=standing();if(s.champ>=0){won[s.champ]++;turns=[];save()}}
+
+/* Sound */
+let ac;
+function beep(f,d=.12,at=0,type='triangle',v=.2){
+  if(!sound)return;
+  try{ac??=new AudioContext();ac.resume();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}
+}
+
+/* Setup screen */
+$('cats').innerHTML=CATS.map(c=>`<label style="--c:${c.c}"><input type="radio" name="cat" id="cat-${c.id}" value="${c.id}"><svg viewBox="0 0 48 48" aria-hidden="true">${c.svg}</svg><span>${c.name}</span></label>`).join('');
+$('presets').innerHTML=`<button class="btn" data-step="-5" aria-label="5 seconds less">−5</button><button class="btn" data-step="5" aria-label="5 seconds more">+5</button>`+[30,60,90,120].map(s=>`<button class="btn" data-set="${s}">${fmt(s)}</button>`).join('');
+function drawSetup(){
+  document.body.style.setProperty('--cat',cat.c);
+  $('cat-'+cat.id).checked=true;
+  $('sign').textContent=cat.name;
+  $('sign').setAttribute('font-size',Math.min(62,600/cat.name.length));
+  $('secs').value=secs;$('dur').textContent=fmt(secs);
+  const s=standing(),on=format>0&&turns.length>0;
+  $('secs').disabled=on;all('#presets button').forEach(b=>b.disabled=on);
+  $('lenlabel').textContent=on?'Time per turn (locked until the match ends)':'Time per turn';
+  $('formatbox').hidden=on;$('live').hidden=!on;$('teams').hidden=!format;
+  $('format-'+format).checked=true;
+  document.body.classList.toggle('touch',touch);document.body.classList.toggle('tilt',tilting());
+  all('[data-ctl]').forEach(b=>{const on=b.dataset.ctl===control;b.setAttribute('aria-pressed',on);b.style.cssText=on?'background:var(--ink);color:#fff':''});
+  if(on)$('status').textContent=roundName(s)+'. '+(format===1?'':'Rounds won: '+team(0)+' '+s.wins[0]+', '+team(1)+' '+s.wins[1]+'. ')+(s.half?team(1-s.next)+' scored '+hits(turns.at(-1))+'.':'');
+  [0,1].forEach(i=>{if(document.activeElement!==$('name'+i))$('name'+i).value=names[i];$('won'+i).textContent=won[i]?won[i]+(won[i]===1?' match won':' matches won'):''});
+  $('resetwins').hidden=!(won[0]||won[1]);
+  $('start').textContent=format?'Start '+team(s.next):'Start round';
+  all('[data-set]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.set===secs));
+  all('[data-sound]').forEach(b=>b.textContent=sound?'Sound on':'Sound off');
+}
+$('formats').innerHTML=FORMATS.map(([n,t])=>`<label class="btn"><input type="radio" name="format" id="format-${n}" value="${n}">${t}</label>`).join('');
+$('formats').onchange=e=>{format=+e.target.value;save();drawSetup();beep(520,.08)};
+[0,1].forEach(i=>{const n=$('name'+i);n.oninput=()=>{names[i]=n.value;save();drawSetup()};n.onblur=()=>{names[i]=team(i);n.value=names[i];save();drawSetup()}});
+$('endmatch').onclick=()=>{turns=[];save();drawSetup();$('start').focus()};
+$('resetwins').onclick=()=>{won=[0,0];save();drawSetup();$('start').focus()};
+$('controls').onclick=e=>{const c=e.target.dataset.ctl;if(c){control=c;save();drawSetup();beep(520,.08)}};
+const narrow=matchMedia('(max-width:820px)'),crop=()=>document.querySelector('.poster svg').setAttribute('preserveAspectRatio',narrow.matches?'xMidYMin slice':'xMidYMax slice');
+narrow.onchange=crop;crop();
+const setSecs=s=>{secs=Math.max(10,Math.min(300,s));save();drawSetup()};
+$('cats').onchange=e=>{cat=CATS.find(c=>c.id===e.target.value);save();drawSetup();beep(520,.08)};
+$('secs').oninput=e=>setSecs(+e.target.value);
+$('presets').onclick=e=>{const d=e.target.dataset;if(d.step)setSecs(secs+ +d.step);if(d.set)setSecs(+d.set)};
+all('[data-sound]').forEach(b=>b.onclick=()=>{sound=!sound;save();drawSetup();beep(520)});
+all('[data-full]').forEach(b=>b.onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{b.hidden=true}});
+
+/* Tilt: how far the screen leans toward the ceiling (+) or the floor (-), in degrees.
+   It uses only the up/down part of the phone's direction, so any way of holding it works. */
+const tilting=()=>touch&&control==='tilt';
+const UPRIGHT=25,TILTED=45;
+let lean=0,seen=0,steady=0,armed=false,readyT=0,byTilt=false,listening=false,wake=null;
+function onTilt(e){
+  if(e.beta==null||e.gamma==null)return;
+  const r=Math.PI/180,z=Math.cos(e.beta*r)*Math.cos(e.gamma*r),now=performance.now();
+  const deg=Math.asin(Math.max(-1,Math.min(1,z)))/r;
+  lean=seen?lean*.5+deg*.5:deg;seen=now;
+  const up=Math.abs(lean)<UPRIGHT;
+  if(mode==='ready'&&tilting()){if(!up)steady=0;else if(!steady)steady=now;else if(now-steady>600)return countdown()}
+  if(up)armed=true; // must come back upright between answers
+  if(mode==='play'&&tilting()&&armed&&!lock&&Math.abs(lean)>TILTED){armed=false;answer(lean<0,true)}
+}
+function noTilt(){
+  clearTimeout(readyT);if(mode!=='ready')return;
+  $('readyhead').textContent='Tilt isn’t available here';$('readytext').textContent='This page can’t read your phone’s motion sensor. You can tap the answers instead, with the guesser looking away.';
+  $('ways').hidden=true;$('usetap').hidden=false;
+}
+async function ready(){
+  seen=steady=0;armed=false;show('ready');
+  $('readyhead').textContent='Phone to your forehead';$('readytext').textContent='Hold it sideways with the screen facing your friends. The countdown starts by itself.';
+  $('ways').hidden=false;$('usetap').hidden=true;
+  const D=window.DeviceOrientationEvent;
+  if(!D)return noTilt();
+  try{
+    if(D.requestPermission){if(await D.requestPermission()!=='granted')return noTilt()} // iPhone and iPad ask first
+    else{await document.documentElement.requestFullscreen?.();await screen.orientation?.lock?.('landscape')}
+  }catch{if(D.requestPermission)return noTilt()}
+  if(mode!=='ready')return;
+  if(!listening){listening=true;addEventListener('deviceorientation',onTilt)}
+  clearTimeout(readyT);readyT=setTimeout(()=>{if(!seen)noTilt()},1500);
+}
+const keepAwake=async()=>{try{if(touch&&(!wake||wake.released))wake=await navigator.wakeLock.request('screen')}catch{}};
+const letGo=()=>{clearTimeout(readyT);try{wake?.release();wake=null;screen.orientation?.unlock?.()}catch{}};
+
+/* Round */
+function show(m){mode=m;$('home').hidden=m!=='home';$('done').hidden=m!=='done';const r=!['ready','count','play','paused'].includes(m);$('play').hidden=r;document.body.classList.toggle('inplay',!r);$('ready').hidden=m!=='ready';$('count').hidden=m!=='count';$('paused').hidden=m!=='paused';scrollTo(0,0)}
+function draw(){
+  const d=decks[cat.id]??=[];
+  if(!d.length){ // reshuffle only once every word has been seen, avoiding words from this round
+    const used=new Set(log.map(l=>l.w)),fresh=CATS.find(c=>c===cat).w.filter(w=>!used.has(w));
+    d.push(...(fresh.length?fresh:cat.w));
+    for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  }
+  return d.pop();
+}
+function fit(){
+  const c=$('card'),w=$('word'),s=getComputedStyle(c),W=c.clientWidth-2*parseFloat(s.paddingLeft),H=c.clientHeight-2*parseFloat(s.paddingTop);
+  let z=190;do{w.style.fontSize=z+'px';z-=6}while(z>24&&(w.scrollWidth>W||w.offsetHeight>H));
+}
+function showWord(){
+  const c=$('card');c.className='';$('word').textContent=word;fit();void c.offsetWidth;c.className='in';
+  $('nyes').textContent=log.filter(l=>l.ok).length;$('nno').textContent=log.filter(l=>!l.ok).length;
+}
+function start(){
+  clearTimeout(countT);clearTimeout(nextT);clearTimeout(raf);
+  bank();
+  const s=standing();
+  for(const id of['playteam','countteam','readyteam']){$(id).hidden=!format;$(id).textContent=team(s.next);$(id).className='chip t'+s.next}
+  log=[];left=secs*1000;lock=0;lastTick=0;word='';$('word').textContent='';$('card').className='';
+  $('nyes').textContent=$('nno').textContent=0;$('playcat').textContent=cat.name+(format&&s.half?', '+hits(turns.at(-1))+' to beat':'');$('play').classList.remove('low');
+  $('time').textContent=fmt(secs);$('bar').style.transform='none';
+  if(tilting()){beep(520,.08);ready()}else countdown();
+}
+function countdown(){
+  clearTimeout(readyT);clearTimeout(countT);
+  $('counthead').textContent=tilting()?'Get ready!':'Guesser, look away!';
+  show('count');$('play').focus();keepAwake();
+  let n=3;const step=()=>{
+    if(!n){show('play');beep(880,.35);if(!word)word=draw();if(!lock)showWord();armed=false;end=performance.now()+left;raf=setTimeout(tick,40);return}
+    $('n').textContent=n--;beep(440);countT=setTimeout(step,1000)};
+  step();
+}
+function tick(){
+  if(mode!=='play')return;
+  left=end-performance.now();
+  if(left<=0)return finish();
+  const s=Math.ceil(left/1000);
+  if($('time').textContent!==fmt(s))$('time').textContent=fmt(s);
+  $('bar').style.transform=`scaleX(${left/(secs*1000)})`;
+  $('play').classList.toggle('low',s<=10);
+  if(s<=10&&s!==lastTick){lastTick=s;beep(s<=3?700:560,.07,0,'square',.07)}
+  raf=setTimeout(tick,40);
+}
+function answer(ok,tilted=false){
+  if(mode!=='play'||lock)return;
+  lock=1;byTilt=tilted;log.push({w:word,ok});if(touch)navigator.vibrate?.(ok?60:[60,60,60]);
+  const k=$(ok?'yes':'no');k.classList.add('hit');$('card').className=ok?'yes':'no';
+  $(ok?'nyes':'nno').textContent=log.filter(l=>l.ok===ok).length;
+  ok?(beep(660,.1),beep(990,.2,.09)):beep(170,.25,0,'sawtooth',.13);
+  const next=()=>{
+    if(byTilt&&tilting()&&!armed){nextT=setTimeout(next,50);return} // keep the colour up until the phone is upright again
+    k.classList.remove('hit');lock=0;word=draw();showWord()};
+  nextT=setTimeout(next,280);
+}
+function undo(){
+  if(mode!=='play'||lock||!log.length)return;
+  decks[cat.id].push(word);word=log.pop().w;showWord();beep(330,.1);
+}
+function pause(){if(mode!=='play')return;left=end-performance.now();show('paused');$('resume').focus()}
+function resume(){if(mode!=='paused')return;if(tilting())return ready();show('play');$('play').focus();fit();end=performance.now()+left;raf=setTimeout(tick,40)}
+function finish(){
+  clearTimeout(nextT);clearTimeout(raf);all('.hit').forEach(k=>k.classList.remove('hit'));
+  if(!lock&&word)log.push({w:word,ok:null}); // the word on screen when time ran out
+  lock=0;[523,415,330].forEach((f,i)=>beep(f,.3,i*.17,'square',.1));
+  if(format){turns.push(log);save()}
+  letGo();show('done');drawDone();$('change').blur();
+}
+function drawDone(){
+  const y=log.filter(l=>l.ok).length,n=log.filter(l=>l.ok===false).length;
+
+  const s=standing();let title='Time’s up!',go='Play again';
+  if(format){
+    if(s.half)go=team(s.next)+', you’re up';
+    else if(s.champ>=0){title=team(s.champ)+(format===1?' wins!':' wins the match!');go='Rematch'}
+    else if(s.tie){title='Round tied';go='Play tiebreaker'}
+    else{title=team(s.last.w)+' wins round '+(s.round-1);go='Start round '+s.round}
+    $('board').innerHTML=[0,1].map(i=>{
+      const played=teamOf(turns.length-1)===i||!s.half,pts=s.half?y:s.last.s[i],m=won[i]+(s.champ===i?1:0);
+      return `<section class="t${i}"><h3>${esc(team(i))}</h3><strong>${played?pts:'–'}</strong><p>${played?'this round':'still to play'}</p>`+
+        (format>1?`<div class="pips" role="img" aria-label="${s.wins[i]} of ${s.need} rounds needed">${Array.from({length:s.need},(_,k)=>`<i class="${k<s.wins[i]?'on':''}"></i>`).join('')}</div><p>${s.wins[i]} of ${s.need} rounds needed, ${s.words[i]} ${s.words[i]===1?'word':'words'} in total</p>`:'')+
+        (m?`<p>${m} ${m===1?'match':'matches'} won</p>`:'')+'</section>'}).join('');
+  }
+  $('board').hidden=!format;$('donetitle').textContent=title;$('again').textContent=go;
+  const duo=format&&!s.half;$('total').className=duo?'duo':'';$('total').textContent=duo?s.last.s.join('–'):y;
+  $('sum').textContent=format?(duo?`${team(teamOf(turns.length-1))} got ${y} correct and ${n} incorrect in ${cat.name}`:`correct and ${n} incorrect for ${team(teamOf(turns.length-1))} in ${cat.name}`):`correct and ${n} incorrect in ${cat.name}, ${fmt(secs)} on the clock`;
+  $('words').innerHTML=log.map((l,i)=>l.ok===null?`<li><div>${l.w}<small>Out of time</small></div></li>`:`<li><button id="w${i}" data-i="${i}" class="${l.ok?'ok':''}">${l.w}<small>${l.ok?'Correct':'Incorrect'}</small></button></li>`).join('');
+}
+const home=()=>{letGo();bank();drawSetup();clearTimeout(countT);clearTimeout(nextT);lock=0;all('.hit').forEach(k=>k.classList.remove('hit'));show('home');$('start').focus()};
+$('words').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=log[b.dataset.i];l.ok=!l.ok;if(format)save();drawDone();$(b.id).focus()};
+$('start').onclick=$('again').onclick=start;$('change').onclick=$('quit').onclick=home;
+$('back').onclick=home;$('undo').onclick=undo;
+$('usetap').onclick=()=>{control='tap';save();drawSetup();countdown()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+$('pause').onclick=pause;$('resume').onclick=resume;
+$('yes').onclick=()=>{answer(true);$('play').focus()};$('no').onclick=()=>{answer(false);$('play').focus()};
+
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(mode==='home'){if(k==='Enter'&&e.target.id?.startsWith('name'))return e.target.blur();if(k==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();start()}return}
+  if(mode==='done'){if(k==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat)start();return}
+  if(mode==='count'||mode==='ready'){if(k==='Escape')home();return}
+  if(mode==='paused'){if((k===' '&&e.target.tagName!=='BUTTON'||k==='Escape')&&!e.repeat){e.preventDefault();resume()}return}
+  const act={ArrowRight:()=>answer(true),ArrowLeft:()=>answer(false),Backspace:undo,' ':pause,Escape:pause}[k];
+  if(act){e.preventDefault();if(!e.repeat)act()}
+});
+addEventListener('blur',pause); // keys stop reaching the page, so stop the clock
+addEventListener('resize',()=>{if(mode==='play')fit()});
+bank();drawSetup();
+document.fonts?.ready.then(()=>{if(mode==='play')fit()});
+}
+</script>
+</body>
+</html>
