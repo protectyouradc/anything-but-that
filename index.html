@@ -31,11 +31,15 @@ button,input{font:inherit;color:inherit}
 .poster header p{margin-top:10px;font-weight:700;max-width:34ch}
 .poster>svg{flex:1 1 260px;width:100%;min-height:260px;display:block}
 .poster{position:relative}
-#heroes{display:flex;justify-content:center;gap:12px;background:var(--ink);padding:14px 10px 18px}
-#heroes button{width:62px;height:62px;padding:0;border:3px solid var(--ink);border-radius:50%;background:#fffaf0;overflow:hidden;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
-#heroes button:hover{background:#fff1bd}
-#heroes button[aria-pressed=true]{background:var(--sun);transform:translateY(4px);box-shadow:0 0 0 3px var(--ink),0 0 0 6px #fff}
-#heroes svg{display:block;width:100%;height:100%;pointer-events:none}
+#line{background:var(--ink);color:#fff;min-height:94px;padding:14px 24px 16px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:18px;font-weight:700;line-height:1.35}
+.poster #line{margin:0;max-width:none}
+#role{font:400 22px/1.2 var(--big);color:var(--cat)}
+#guy{transform-origin:250px 480px}
+#guy.sway{animation:sway 3.600s ease-in-out infinite}#guy.bounce{animation:bounce .9s ease-in-out infinite}#guy.nod{animation:nod 1.800s ease-in-out infinite}#guy.slow{animation:sway 7s ease-in-out infinite}#guy.shake{animation:shake 2.400s linear infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.600deg)}50%{transform:rotate(1.600deg)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@keyframes nod{0%,60%,100%{transform:none}30%{transform:translateY(5px) rotate(1deg)}}
+@keyframes shake{0%,80%,100%{transform:none}84%,92%{transform:translateX(-4px)}88%,96%{transform:translateX(4px)}}
 #sign{font-family:var(--big)}
 .setup{padding:32px clamp(18px,3.4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:20px}
 fieldset{border:0;margin:0;padding:0}
@@ -145,7 +149,7 @@ body.inplay{background:var(--cat)}
 .tilt #no,.tilt #yes,.touch.tilt #undo{display:none!important}
 .tilt .mid{display:block}.tilt #card{height:100%}
 @media(max-width:820px){
-#cats{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.poster header{padding:22px 18px 8px}.poster>svg{min-height:0;height:230px;flex:none}
+#cats{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.poster header{padding:22px 18px 8px}.poster>svg{min-height:0;height:300px;flex:none}#line{min-height:84px;font-size:16px}
 #total.duo{font-size:min(24vw,170px)}.score,.list{padding:28px 18px}#board{gap:10px}#board section{padding:14px}
 .touch .setup{padding-bottom:0}
 .touch #go{position:sticky;bottom:0;z-index:2;background:var(--sun);margin:0 -18px;padding:12px 18px 18px;flex-wrap:nowrap}.touch #go .go{flex:1;font-size:26px;padding:16px 12px}
@@ -153,7 +157,7 @@ body.inplay{background:var(--cat)}
 .touch .mid{padding-inline:16px}.touch:not(.tilt) .mid{grid-template-rows:minmax(0,1fr) auto}.touch:not(.tilt) #card{height:100%}#card{padding:16px}
 }
 @media(max-height:500px) and (orientation:landscape){
-.touch #home{grid-template-columns:minmax(0,1fr)}.touch .poster>svg,.touch #heroes{display:none}.touch .poster header{padding:14px 18px}.touch #cats{grid-template-columns:repeat(6,minmax(0,1fr))}
+.touch #home{grid-template-columns:minmax(0,1fr)}.touch .poster>svg,.touch #line{display:none}.touch .poster header{padding:14px 18px}.touch #cats{grid-template-columns:repeat(6,minmax(0,1fr))}
 .touch .top{grid-template:auto/1fr auto 1fr;padding:16px 16px 8px}.touch #time{grid-area:auto;font-size:44px}.touch #playcat{display:none}.touch #play .chip{font-size:18px;margin:0}
 .touch .mid{gap:12px;padding:0 16px 20px}.touch:not(.tilt) .mid{grid-template:minmax(0,1fr)/92px minmax(0,1fr) 92px}.touch:not(.tilt) #card{grid-area:auto}
 #card{padding:12px;border-radius:24px;box-shadow:0 8px 0 var(--ink)}.key{font-size:18px;gap:10px;padding:4px}.key i{width:72px;height:72px;box-shadow:0 7px 0 var(--ink)}
@@ -173,12 +177,12 @@ body.inplay{background:var(--cat)}
     </header>
     <svg viewBox="0 0 500 480" preserveAspectRatio="xMidYMax slice" role="img" id="scene">
       <circle cx="250" cy="330" r="235" fill="#fff" opacity=".22"/>
-      <g id="hero"></g>
+      <g id="guy"><g id="hero"></g>
       <path d="M84 60h344a14 14 0 0 1 14 14v124a14 14 0 0 1-14 14H84z" fill="#25103a" opacity=".35"/>
       <g transform="rotate(-3 250 130)"><rect x="70" y="50" width="360" height="148" rx="20" fill="#fffaf0" stroke="#25103a" stroke-width="7"/>
-      <text id="sign" x="250" y="126" text-anchor="middle" dominant-baseline="middle" font-size="50" fill="#25103a">Animals</text></g>
+      <text id="sign" x="250" y="126" text-anchor="middle" dominant-baseline="middle" font-size="50" fill="#25103a">Animals</text></g></g>
     </svg>
-    <div id="heroes" role="group" aria-label="Menu character"></div>
+    <p id="line"><b id="role"></b><span id="says"></span></p>
   </section>
   <section class="setup">
     <fieldset><legend>Pick a category</legend><div id="cats"></div></fieldset>
@@ -287,85 +291,88 @@ let won=[0,1].map(i=>Number.isInteger(saved.won?.[i])?saved.won[i]:0);
 let turns=Array.isArray(saved.turns)&&saved.turns.every(t=>Array.isArray(t))?saved.turns:[];
 const touch=matchMedia('(hover:none) and (pointer:coarse)').matches;
 
-/* Menu characters, drawn on a 500 x 480 scene. The card covers everything above y=195. */
-const band=(w,c)=>`<path d="M${250-w} 190q${w} 26 ${2*w} 0v28q${-w} 26 ${-2*w} 0z" fill="${c}"/>`;
-const dots=(pts,rad,c)=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${rad}" fill="${c}"/>`).join('');
+/* The guy on the menu: one face, with an outfit, expression, movement and line for each category.
+   Drawn on a 500 x 480 scene. His card covers everything above y=195. */
+const INK='#25103a',SKIN='#d0905f',SHADE='#b27346';
+const ln=(d,c=INK,w=8)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const fl=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const dot=(x,y,q,c)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${c}"/>`;
 const both=s=>s+`<g transform="matrix(-1 0 0 1 500 0)">${s}</g>`;
-const lens=(x,y,q)=>`<circle cx="${x}" cy="${y}" r="${q+8}" fill="#11161d"/><circle cx="${x}" cy="${y}" r="${q+5}" fill="none" stroke="#7d8a99" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="${q}" fill="#0f6f86"/><circle cx="${x}" cy="${y}" r="${q*.72}" fill="#27c4de"/><circle cx="${x}" cy="${y}" r="${q*.36}" fill="#c9fbff"/><path d="M${x-q} ${y}h${q*.4}M${x+q} ${y}h${-q*.4}M${x} ${y-q}v${q*.4}M${x} ${y+q}v${-q*.4}" stroke="#c9fbff" stroke-width="1.500"/><path d="M${x-q*.6} ${y-q*.35}a${q*.7} ${q*.7} 0 0 1 ${q*.5} ${-q*.4}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-const HEROES=[
-{id:'juniper',name:'Juniper the runner',art:`
-<circle cx="126" cy="236" r="62" fill="#3a1d4d"/><circle cx="374" cy="236" r="62" fill="#2c143c"/>
-<path d="M70 480c8-66 70-92 130-100h100c60 8 122 34 130 100z" fill="#12877f"/><path d="M300 380c60 8 122 34 130 100H326z" fill="#0c6862"/>
-<path d="M212 350h76v34q-38 36-76 0z" fill="#74412a"/><path d="M200 380q50 50 100 0l14 4q-64 72-128 0z" fill="#fffaf0"/>
-<ellipse cx="250" cy="272" rx="104" ry="106" fill="#96593a"/><path d="M300 180a104 106 0 0 1-30 197q62-92 30-197z" fill="#804a2f"/>
-<path d="M180 268q20-24 40 0M280 268q20-24 40 0" stroke="#25103a" stroke-width="9" fill="none" stroke-linecap="round"/>
-<circle cx="172" cy="304" r="15" fill="#e0705a"/><circle cx="328" cy="304" r="15" fill="#e0705a"/>
-<path d="M208 306h84q-4 44-42 44t-42-44z" fill="#25103a"/><path d="M214 306h72l-3 12h-66z" fill="#fff"/>`+band(112,'#12b5a6')},
-{id:'pebble',name:'Pebble the bear',art:`
-<path d="M110 480q4-118 140-118t140 118z" fill="#7a4f33"/><path d="M172 480q4-84 78-84t78 84z" fill="#f1dcbb"/>
-<circle cx="132" cy="214" r="27" fill="#7a4f33"/><circle cx="368" cy="214" r="27" fill="#7a4f33"/>
-<ellipse cx="250" cy="276" rx="134" ry="108" fill="#946340"/><ellipse cx="250" cy="324" rx="74" ry="48" fill="#f1dcbb"/>
-<circle cx="186" cy="276" r="11" fill="#25103a"/><circle cx="314" cy="276" r="11" fill="#25103a"/>
-<ellipse cx="250" cy="300" rx="21" ry="14" fill="#25103a"/><path d="M250 314v14m-20 4q20 12 40 0" stroke="#25103a" stroke-width="6" fill="none" stroke-linecap="round"/>`+band(127,'#3b7dd8')},
-{id:'rumble',name:'Rumble the storm sheep',art:`
-<g fill="#48578c"><circle cx="130" cy="440" r="62"/><circle cx="370" cy="440" r="62"/><circle cx="210" cy="420" r="66"/><circle cx="290" cy="420" r="66"/><path d="M90 430h320v50H90z"/></g>
-<path d="m262 396-34 42h22l-12 36 42-48h-24l14-30z" fill="#ffe14a"/>
-<g fill="#6273ad"><circle cx="146" cy="226" r="46"/><circle cx="354" cy="226" r="46"/><circle cx="134" cy="290" r="44"/><circle cx="366" cy="290" r="44"/><circle cx="168" cy="344" r="42"/><circle cx="332" cy="344" r="42"/><circle cx="250" cy="300" r="118"/></g>
-`+both('<path d="m116 238-62-18 22 34-44 4 72 44-18-32 40-4z" fill="#ffe14a" stroke="#25103a" stroke-width="5" stroke-linejoin="round"/>')+`
-<path d="M172 214h156v86q-6 78-78 78t-78-78z" fill="#252a52"/>
-<circle cx="212" cy="274" r="21" fill="#fff"/><circle cx="288" cy="274" r="21" fill="#fff"/><circle cx="215" cy="268" r="10" fill="#252a52"/><circle cx="285" cy="268" r="10" fill="#252a52"/>
-<path d="M240 318h20l-10 11z" fill="#ff9db0"/><path d="M222 336q28 22 56 0" stroke="#ff9db0" stroke-width="6" fill="none" stroke-linecap="round"/>`+band(120,'#ff8a4c')},
-{id:'orbit',name:'Orbit the helper AI',art:`
-<ellipse cx="250" cy="452" rx="86" ry="54" fill="#f6ead6"/><path d="M290 404a86 54 0 0 1 0 98z" fill="#dccbb0"/><circle cx="250" cy="440" r="20" fill="#25103a"/><circle cx="250" cy="440" r="12" fill="#ff6f52"/>
-<path d="M224 372h52v22h-52z" fill="#25103a"/>
-<rect x="96" y="246" width="34" height="66" rx="14" fill="#ff6f52"/><rect x="370" y="246" width="34" height="66" rx="14" fill="#d9523a"/>
-<rect x="120" y="170" width="260" height="208" rx="70" fill="#f6ead6"/><path d="M316 170q64 4 64 70v68q0 66-64 70 34-100 0-208z" fill="#dccbb0"/>
-<rect x="148" y="232" width="204" height="118" rx="42" fill="#25103a"/>
-<rect x="188" y="256" width="24" height="40" rx="12" fill="#7df0c4"/><rect x="288" y="256" width="24" height="40" rx="12" fill="#7df0c4"/><path d="M224 314q26 20 52 0" stroke="#7df0c4" stroke-width="8" fill="none" stroke-linecap="round"/>
-<path d="M78 398q172 64 344 0" stroke="#ff6f52" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="404" cy="404" r="14" fill="#7df0c4" stroke="#25103a" stroke-width="5"/>`+band(127,'#8a63d2')},
-{id:'kestrel',name:'Warden Kestrel',art:
-// torso and neck
-`<path d="M112 480l16-74 62-30h120l62 30 16 74z" fill="#39434f"/><path d="M182 372h136l14 26-82 26-82-26z" fill="#1a2027"/>`+
-[0,1,2,3].map(i=>`<path d="M${186+i*5} ${378+i*9}q${64-i*5} ${20} ${128-i*10} 0" stroke="#4d5a68" stroke-width="3" fill="none"/>`).join('')+
-// chest plates
-`<path d="M150 408l62-12 32 30v54H136z" fill="#b5492a"/><path d="M350 408l-62-12-32 30v54h108z" fill="#8f3620"/>
-<path d="M150 408l62-12 32 30" stroke="#e58058" stroke-width="3" fill="none"/><path d="M162 424l44-9 22 21v12h-70z" fill="#c9603c"/><path d="M338 424l-44-9-22 21v12h70z" fill="#a5432a"/>
-<path d="M158 458h66M158 466h66M276 458h66M276 466h66" stroke="#5a2012" stroke-width="2.500"/>
-<path d="M240 426h20v54h-20z" fill="#1a2027"/><path d="M245 432h10v8h-10z" fill="#27c4de"/><path d="M245 444h10v4h-10zM245 452h10v4h-10z" fill="#7d8a99"/>
-<path d="M292 428h26v12h-26z" fill="#1a2027"/><path d="M295 431h5v6h-5zM303 431h5v6h-5z" fill="#ffc53d"/><path d="M311 431h4v6h-4z" fill="#ff5a3c"/>
-<text x="174" y="444" font-size="14" font-weight="800" font-family="Figtree,sans-serif" fill="#ffe9d6">WK-07</text>`+
-// shoulders
-both(`<path d="M42 480q-8-84 66-96 48-6 62 26l-22 70z" fill="#252d36"/><path d="M50 470q-2-72 60-80 40-4 52 22l-10 22q-60-16-92 36z" fill="#b5492a"/><path d="M52 452q8-54 58-60 36-4 48 14" stroke="#e58058" stroke-width="3.500" fill="none"/><path d="M60 470q30-50 92-36l-5 14q-52-10-76 32h-12z" fill="#7d2e1a"/><path d="M76 480q22-34 70-28l-8 28z" fill="#4d5a68"/><path d="M84 480q20-22 56-20" stroke="#8896a5" stroke-width="2" fill="none"/>`+dots([[66,442],[84,418],[108,406],[134,406]],3,'#3d150b')+dots([[66,441],[84,417],[108,405],[134,405]],1.4,'#f0a888'))+
-// shoulder badge, hazard stripe, scratches
-`<path d="M98 418l18-8 18 8-5 20-13 8-13-8z" fill="#1a2027"/><path d="M104 420l12 10 12-10-4 12-8 6-8-6z" fill="#ffc53d"/>
-<path d="M366 412l46 12-4 11-46-12z" fill="#ffc53d"/><path d="M372 414l8 2-10 9-7-2zM388 418l8 2-10 9-8-2zM404 422l8 2-5 10-13-3z" fill="#1a2027"/>
-<path d="M74 438l12-9m-6 14 8-6M352 416l-9 5M170 432l8-5" stroke="#f0c2a8" stroke-width="1.800" stroke-linecap="round"/>`+
-// hoses, under the jaw
-both(`<path d="M196 352q-42 14-34 62" stroke="#11161d" stroke-width="17" fill="none"/><path d="M196 352q-42 14-34 62" stroke="#5d6a78" stroke-width="13" stroke-dasharray="4 3" fill="none"/>`)+
-// antenna
-`<path d="M388 262l48-58" stroke="#1a2027" stroke-width="7" stroke-linecap="round"/><path d="M388 262l48-58" stroke="#7d8a99" stroke-width="2.500"/><circle cx="437" cy="203" r="7" fill="#ff5a3c" stroke="#1a2027" stroke-width="3"/>`+
-// helmet shell
-`<path d="M138 176h224l20 84-22 78-56 46H196l-56-46-22-78z" fill="#1a2027"/><path d="M146 180h208l18 80-20 72-52 42H200l-52-42-20-72z" fill="#c4532f"/><path d="M274 180h80l18 80-20 72-52 42h-26z" fill="#9a3c22"/>
-<path d="M232 180h36l6 62h-48z" fill="#39434f"/><path d="M238 180h8l2 58h-14z" fill="#66747f"/>
-<path d="M134 258l24 10 10 66-18-6z" fill="#e07048"/><path d="M366 258l-24 10-10 66 18-6z" fill="#7d2e1a"/>
-<path d="M136 246l34-6M364 246l-34-6M158 268l8 62M342 268l-8 62" stroke="#5a2012" stroke-width="2.500" fill="none"/>`+
-// ear pods
-both(`<path d="M106 244l26-8 6 72-24-8q-12-28-8-56z" fill="#252d36"/><path d="M112 250l16-5 4 50-14-5q-8-20-6-40z" fill="#4d5a68"/><circle cx="121" cy="270" r="8" fill="#11161d"/><circle cx="121" cy="270" r="4" fill="#ffc53d"/><path d="M118 284l10 3m-9-32 9-3" stroke="#8896a5" stroke-width="2"/>`)+
-// visor housing and three lenses
-`<path d="M166 244l66-6 18 10 18-10 66 6 8 34-18 34-46 6-28 20-28-20-46-6-18-34z" fill="#252d36"/><path d="M166 244l66-6 18 10 18-10 66 6" stroke="#8896a5" stroke-width="3" fill="none"/><path d="M172 252l58-5 20 10 20-10 58 5 5 25-14 26-44 6-25 17-25-17-44-6-14-26z" fill="#171c23"/>`+
-lens(200,276,20)+lens(300,276,20)+lens(250,296,11)+
-`<path d="M238 256h24v5h-24z" fill="#ff5a3c"/><path d="M228 270h8v4h-8zM264 270h8v4h-8z" fill="#7d8a99"/>`+
-// respirator
-`<path d="M204 326l28 2 18 12 18-12 28-2 6 28-26 24h-52l-26-24z" fill="#39434f"/><path d="M204 326l28 2 18 12 18-12 28-2" stroke="#8896a5" stroke-width="2.500" fill="none"/><path d="M228 346h44l6 8-12 16h-32l-12-16z" fill="#11161d"/><path d="M234 351h32M232 357h36M235 363h30" stroke="#7d8a99" stroke-width="2.500"/>`+
-both('<circle cx="213" cy="346" r="9" fill="#11161d"/><circle cx="213" cy="346" r="6" fill="#66747f"/><path d="M209 346h8m-4-4v8" stroke="#11161d" stroke-width="1.800"/>')+
-// rivets, wear
-dots([[154,236],[346,236],[142,262],[358,262],[160,338],[340,338],[188,364],[312,364]],3,'#4a1a0e')+dots([[154,235],[346,235],[142,261],[358,261],[160,337],[340,337],[188,363],[312,363]],1.3,'#f0a888')+
-`<path d="M150 298l9-12m-5 18 6-7M176 342l10 8M344 310l-6-9M318 352l-9 7" stroke="#f0c2a8" stroke-width="1.800" stroke-linecap="round"/>`+band(110,'#2f6f73')+
-`<path d="M141 203q109 25 218 0M141 214q109 25 218 0" stroke="#7fb9b5" stroke-width="1.500" stroke-dasharray="5 4" fill="none"/>`}
-];
-let hero=HEROES.find(x=>x.id===saved.hero)||HEROES[0];
+const top_=(c,d)=>fl('M46 500c4-84 62-108 146-118h116c84 10 142 34 146 118z',c)+fl('M308 382c84 10 142 34 146 118H334z',d);
+const hand=(x,y,c=SKIN)=>`<rect x="${x-22}" y="${y-20}" width="44" height="42" rx="18" fill="${c}"/>`+ln(`M${x-7} ${y-14}v14M${x+7} ${y-14}v14`,c===SKIN?SHADE:'#cfc8dc',3);
+const BROW={up:both(ln('M176 246q22-16 46-4')),flat:both(ln('M176 248h46')),fierce:both(ln('M174 238l50 14',INK,10)),worry:both(ln('M176 254l44-14')),cocky:ln('M176 238q22-16 46-4')+ln('M280 239l44 3')};
+const eye=(x,q,dx,dy,p)=>dot(x,272,q,'#fff')+dot(x+dx,272+dy,p,INK)+dot(x+dx+3,272+dy-3,p*.3,'#fff');
+const EYES={open:eye(200,17,2,-3,9)+eye(300,17,-2,-3,9),wide:eye(200,22,3,0,9)+eye(300,22,3,0,9),side:eye(200,17,7,1,9)+eye(300,17,7,1,9),happy:both(ln('M180 276q20-22 40 0',INK,9)),
+ sleepy:eye(200,17,0,5,8)+eye(300,17,0,5,8)+both(fl('M181 254h38v19h-38z',SKIN)+ln('M182 273h36',INK,6)),wink:eye(200,17,2,-2,9)+ln('M280 274q20 12 40 0',INK,9)};
+const MOUTH={grin:fl('M204 322h92q-4 40-46 40t-46-40z',INK)+fl('M209 322h82l-3 13h-76z','#fff'),smile:ln('M214 330q36 24 72 0'),smirk:ln('M222 340q38 4 62-16'),ooh:`<ellipse cx="250" cy="340" rx="15" ry="18" fill="${INK}"/>`,
+ shout:fl('M202 320q48-16 96 0 0 48-48 48t-48-48z',INK)+fl('M226 358q24-18 48 0-10 10-24 10t-24-10z','#e8265f')+fl('M212 320q38-10 76 0l-3 9h-70z','#fff'),tight:ln('M224 340h52'),yum:ln('M212 326q38 28 76 0')+fl('M262 340h24v12q-12 16-24 0z','#e8265f'),wobble:ln('M216 342q11-12 22 0t22 0 22 0')};
+// One guy: b behind him, t clothes, f on his face, p in front; skin is only changed by face paint
+const guy=o=>(o.b||'')+o.t[0]+fl('M210 346h80v46q-40 34-80 0z',SHADE)+(o.t[1]||'')+
+ fl('M134 262c-16-100 38-160 116-160s132 60 116 160l-16 8V196H150v74z','#33202f')+(o.hair||'')+
+ both(`<ellipse cx="144" cy="280" rx="17" ry="25" fill="${SKIN}"/>`+ln('M140 272q8 6 2 16',SHADE,4))+
+ fl('M150 190h200v92c0 34-14 60-38 80-18 16-38 22-62 22s-44-6-62-22c-24-20-38-46-38-80z',o.skin||SKIN)+
+ (o.skin?'':fl('M150 284c0 34 14 58 38 78 18 16 38 22 62 22s44-6 62-22c24-20 38-44 38-78-10 22-24 32-42 30-34-12-82-12-116 0-18 2-32-8-42-30z','#a8714c'))+
+ BROW[o.brow]+EYES[o.eyes]+ln('M250 276q-14 24 5 27',o.skin?'#c9c2d4':SHADE,6)+MOUTH[o.mouth]+(o.f||'')+
+ fl('M140 190q110 26 220 0v26q-110 26-220 0z',o.band)+(o.p||'');
+const star=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10q2 8 10 10-8 2-10 10-2-8-10-10 8-2 10-10z" fill="${c}"/>`;
+const flower=(x,y,c)=>[[0,-9],[9,-2],[5,8],[-5,8],[-9,-2]].map(([a,b])=>dot(x+a,y+b,7,c)).join('')+dot(x,y,5,'#ffcf33');
+const collar=(c,l=INK)=>`<path d="M204 376l46 44-34 30-32-62zM296 376l-46 44 34 30 32-62z" fill="${c}" stroke="${l}" stroke-width="3" stroke-linejoin="round"/>`;
+const LOOKS={
+animals:{role:'The safari guide',says:'“Nobody move. I think it likes me.”',move:'slow',art:guy({band:'#2f7d5b',brow:'up',eyes:'side',mouth:'ooh',
+ t:[top_('#d9b56f','#bd9852'),collar('#e8c988','#8a6a30')+both(`<rect x="112" y="432" width="62" height="60" rx="6" fill="#c39e57" stroke="#8a6a30" stroke-width="3"/>`+ln('M112 448h62','#8a6a30',3))+ln('M196 384l26 60M304 384l-26 60','#4a3020',7)],
+ p:`<rect x="204" y="432" width="40" height="56" rx="10" fill="#39303f"/><rect x="256" y="432" width="40" height="56" rx="10" fill="#39303f"/><path d="M240 444h20v18h-20z" fill="#57495f"/>`+dot(224,442,13,'#57495f')+dot(276,442,13,'#57495f')+
+ fl('M374 400c-10-50 8-92 40-92 28 0 38 24 34 48-4 30-24 50-44 60l-16 40z','#1fa7a0')+fl('M388 384c4-26 22-40 44-42 2 26-14 50-34 58z','#0c7a76')+fl('M444 322q22 6 14 30-10-2-18-10z','#ffcf33')+dot(426,332,9,'#fff')+dot(424,332,5,INK)+ln('M392 414v12m14-16v12','#ff8a4c',5)})},
+movies:{role:'The director',says:'“Cut! Again, but this time with feeling.”',move:'nod',art:guy({band:'#e8265f',brow:'cocky',eyes:'open',mouth:'smirk',
+ t:[top_('#2c2838','#1d1a27'),fl('M202 372q48 36 96 0l12 26q-60 44-120 0z','#f2b632')+fl('M206 402l36 10-12 82h-42z','#f2b632')+fl('M214 406l28 6-4 26q-18 0-28-6z','#d1951c')+ln('M196 480h30M200 462h30','#d1951c',4)],
+ f:`<g fill="#fff" fill-opacity=".18" stroke="${INK}" stroke-width="7"><circle cx="200" cy="272" r="30"/><circle cx="300" cy="272" r="30"/></g>`+ln('M230 268q20-10 40 0M170 268l-18-6M330 268l18-6',INK,7),
+ p:fl('M338 432l92-50v96l-92-18z','#fffaf0')+fl('M338 432l92-50v30l-92 36z','#e8265f')+`<ellipse cx="430" cy="430" rx="14" ry="49" fill="#d8cfc0" stroke="${INK}" stroke-width="4"/>`+fl('M318 430h22v32h-22z',INK)+hand(364,466)})},
+food:{role:'The chef',says:'“It needs more garlic. It always does.”',move:'sway',art:guy({band:'#fffaf0',brow:'up',eyes:'happy',mouth:'yum',
+ t:[top_('#fffaf0','#e4dbe0'),fl('M200 374q50 44 100 0l8 20q-58 46-116 0z','#d42a2a')+fl('M236 410l14 8 14-8 12 30-26-12-26 12z','#b01f1f')+ln('M206 420v70','#cfc3cb',4)+dot(222,444,6,INK)+dot(222,470,6,INK)+dot(278,444,6,INK)+dot(278,470,6,INK)],
+ f:both(fl('M250 312q-28-12-44 4-10 10-24 2 8 20 30 16 24-4 38-14z','#33202f')),
+ p:ln('M396 470l14-104','#8f99a6',11)+`<ellipse cx="414" cy="346" rx="27" ry="20" fill="#b9c2cc"/><ellipse cx="414" cy="342" rx="19" ry="11" fill="#e2572f"/>`+ln('M404 318q-8-10 0-20M424 316q-8-10 0-20','#fff',5)+hand(400,434)})},
+sports:{role:'The coach',says:'“Hustle! Hustle! Now have some water!”',move:'bounce',art:guy({band:'#fff',brow:'fierce',eyes:'open',mouth:'shout',
+ t:[top_('#e8452c','#c2321d'),fl('M194 378q56 60 112 0l12 6q-68 82-136 0z','#fff')+both(ln('M76 428q-12 24-14 60M92 418q-12 30-14 70','#fff',6))+ln('M204 384l44 62 48-62',INK,4)+`<text x="356" y="478" font-size="50" text-anchor="middle" font-family="Lilita One,Impact,sans-serif" fill="#fff">7</text>`],
+ f:both(ln('M178 304h36',INK,9))+fl('M140 246q-14 20 0 26 14-6 0-26z','#8fdcff')+fl('M366 300q-12 18 0 24 12-6 0-24z','#8fdcff'),
+ p:fl('M230 446h36a17 17 0 1 1-22 22l-14-6z','#ffcf33')+dot(254,462,7,INK)+dot(116,452,44,'#ff9b45')+`<g fill="none" stroke="${INK}" stroke-width="4"><circle cx="116" cy="452" r="44"/><path d="M116 408v88M72 452h88M86 420q26 32 0 64M146 420q-26 32 0 64"/></g>`})},
+videogames:{role:'The gamer',says:'“One more level, then bed. Probably.”',move:'still',art:guy({band:'#1fc7b6',brow:'flat',eyes:'sleepy',mouth:'tight',
+ b:fl('M112 420c-10-70 60-92 138-92s148 22 138 92z','#4c2f96'),
+ t:[top_('#6b46c1','#5535a3'),fl('M178 384q72 70 144 0l14 12q-86 88-172 0z','#4c2f96')+ln('M222 428v46M278 428v46','#fff',5)],
+ f:both(ln('M184 298q16 8 32 0','#9a6038',4)),
+ p:both(`<rect x="112" y="234" width="38" height="78" rx="18" fill="${INK}"/><rect x="120" y="246" width="14" height="54" rx="7" fill="#1fc7b6"/>`)+ln('M134 308q4 48 66 46',INK,7)+`<rect x="192" y="344" width="28" height="18" rx="9" fill="${INK}"/>`+
+ fl('M172 424h156c34 0 44 40 44 76h-50l-18-26H196l-18 26h-50c0-36 10-76 44-76z','#f4f1fa')+ln('M180 436v24m-12-12h24',INK,7)+dot(312,440,6,'#e8265f')+dot(328,452,6,'#2352cf')+dot(312,464,6,'#0c8a48')+dot(296,452,6,'#ffb400')+hand(138,470)+hand(362,470)})},
+famous:{role:'The superstar',says:'“No photos, please. Fine. One photo.”',move:'sway',art:guy({band:'#d9a514',brow:'cocky',eyes:'open',mouth:'grin',
+ t:[top_('#2a2340','#1b162c'),fl('M200 376l50 34 50-34 14 10-64 114-64-114z','#fff')+fl('M196 380l54 112-22 8-62-104zM304 380l-54 112 22 8 62-104z','#4b3f70')+fl('M250 412l-34-18v38zM250 412l34-18v38z','#e8265f')+dot(250,413,8,'#b01648')+dot(250,446,4,INK)+dot(250,466,4,INK)+fl('M336 440l26-8 4 16-28 8z','#e8265f')],
+ f:fl('M166 254h72l-6 34q-8 14-30 14t-30-14zM262 254h72l-6 34q-8 14-30 14t-30-14z',INK)+ln('M150 258h200',INK,8)+ln('M180 266l12 18M276 266l12 18','#8d7fb8',6),
+ p:star(84,300,2.6,'#fff')+star(426,280,3.2,'#fff')+star(60,380,1.6,'#fff')+star(438,370,1.9,'#fff')+star(290,328,1.1,'#fff')})},
+characters:{role:'The hero',says:'“Never fear! I remembered my cape!”',move:'nod',art:guy({band:'#ffcf33',brow:'fierce',eyes:'open',mouth:'grin',
+ b:fl('M90 500L128 350q122 60 244 0l38 150z','#5a2a8c'),
+ t:[top_('#16857e','#0f6660'),fl('M120 398l80-26 50 34 50-34 80 26-60 34-70-14-70 14z','#7a3fb5')+fl('M250 426l42 22-12 46h-60l-12-46z','#ffcf33')+star(250,460,2.2,INK)],
+ f:'<g fill-rule="evenodd"><path d="M158 250q92-18 184 0 8 40-26 52-34 8-58-14h-16q-24 22-58 14-34-12-26-52zM180 272a20 17 0 1 0 40 0a20 17 0 1 0-40 0zM280 272a20 17 0 1 0 40 0a20 17 0 1 0-40 0z" fill="#7a3fb5"/></g>'+both(ln('M174 246l46 10',INK,8))})},
+places:{role:'The tourist',says:'“Great news! We are completely lost!”',move:'bounce',art:guy({band:'#ff7a3d',brow:'up',eyes:'happy',mouth:'grin',
+ t:[top_('#2b7fd6','#2068b5'),flower(100,448,'#fff')+flower(152,420,'#ff9db0')+flower(158,476,'#fff')+flower(342,424,'#ff9db0')+flower(396,446,'#fff')+flower(346,478,'#fff')+flower(428,486,'#ff9db0')+collar('#4b97e6','#174c86')+ln('M190 386l30 60M310 386l-30 60',INK,6)],
+ f:fl('M238 290q16-8 30 2 4 16-14 16-18-2-16-18z','#fff')+both(dot(172,308,14,'#e8705a')),
+ p:`<rect x="196" y="434" width="108" height="62" rx="10" fill="${INK}"/><rect x="226" y="424" width="36" height="14" rx="4" fill="${INK}"/><rect x="274" y="442" width="20" height="10" rx="3" fill="#ffcf33"/>`+dot(250,466,23,'#8f99a6')+dot(250,466,16,'#1d4f86')+dot(244,460,5,'#fff')+
+ '<g transform="rotate(10 412 420)"><path d="M372 388l28-8 28 8 28-8v72l-28 8-28-8-28 8z" fill="#fffaf0" stroke="#25103a" stroke-width="4" stroke-linejoin="round"/><path d="M400 380v72M428 388v72" stroke="#cbbfae" stroke-width="3"/><path d="M380 436l20-18 16 10 26-30" stroke="#e8265f" stroke-width="5" stroke-dasharray="8 6" fill="none"/></g>'+hand(398,470)})},
+jobs:{role:'The overachiever',says:'“I have nine meetings and one ladder.”',move:'nod',art:guy({band:'#2352cf',brow:'flat',eyes:'side',mouth:'wobble',
+ t:[top_('#eef1f7','#d3d9e6'),fl('M74 424q40-24 92-34l44 110H58zM426 424q-40-24-92-34l-44 110h152z','#ff7a1a')+fl('M122 406l22-8 44 102h-26zM378 406l-22-8-44 102h26z','#f5f06a')+fl('M66 462h130l8 16H62zM434 462H304l-8 16h142z','#f5f06a')+collar('#fff','#8a93a8')+fl('M240 412h20l10 14-8 12 8 62h-40l8-62-8-12z','#2352cf')],
+ p:'<g transform="translate(26 -8) rotate(-24 360 262)"><rect x="328" y="256" width="60" height="11" rx="3" fill="#ffb400"/><path d="M328 256l-15 5.500 15 5.500z" fill="#f3d3a8"/><rect x="384" y="256" width="10" height="11" rx="3" fill="#e8705a"/></g>'+
+ '<g transform="rotate(-8 106 440)"><rect x="66" y="384" width="84" height="106" rx="8" fill="#9a6038"/><rect x="74" y="396" width="68" height="88" fill="#fff"/><rect x="92" y="376" width="32" height="18" rx="5" fill="#8f99a6"/><path d="M96 416h38M96 436h38M96 456h38" stroke="#b9b3c9" stroke-width="5"/><path d="M80 415l4 5 7-9M80 435l4 5 7-9" stroke="#0c8a48" stroke-width="4" fill="none"/></g>'+hand(146,466)})},
+house:{role:'The homebody',says:'“Has anybody seen the remote?”',move:'slow',art:guy({band:'#f6a6b8',brow:'worry',eyes:'sleepy',mouth:'smile',
+ hair:fl('M138 250l-30-18 24-4-26-28 34 8V190h14v66zM362 250l34-14-26-6 28-26-36 6V190h-12v66z','#33202f'),
+ t:[top_('#4f7fb8','#3f6a9e'),fl('M206 380l44 60 44-60 6 120h-100z','#fffaf0')+fl('M190 378l60 116-20 6h-34l-36-104zM310 378l-60 116 20 6h34l36-104z','#e3edf7')+both(ln('M92 420l-8 70M128 404l-2 90M62 452h110','#86abd4',4))],
+ p:`<path d="M400 424q34-4 32 22t-36 22" fill="none" stroke="#e8265f" stroke-width="11"/><rect x="330" y="412" width="74" height="76" rx="12" fill="#e8265f"/><ellipse cx="367" cy="414" rx="35" ry="8" fill="#4a2a1a"/>`+ln('M352 394q-10-14 0-26M378 394q-10-14 0-26','#fff',6)+fl('M367 462l-16-15q-4-14 8-14 6 0 8 6 2-6 8-6 12 0 8 14z','#fff')+hand(330,462)})},
+music:{role:'The rock star',says:'“Hello, living room! Make some noise!”',move:'bounce',art:guy({band:'#25103a',brow:'up',eyes:'wink',mouth:'shout',
+ hair:fl('M138 270l-40 22 12-34-34 2 28-28-24-12 44-16V190h28v80zM362 270l40 22-12-34 34 2-28-28 24-12-44-16V190h-28v80z','#33202f'),
+ t:[top_('#2d2a35','#1e1c25'),fl('M206 380q44 40 88 0l10 120H196z','#fff')+fl('M200 376l-46 24 30 34-16 10 46 56h14zM300 376l46 24-30 34 16 10-46 56h-14z','#48434f')+both([[84,430],[100,418],[118,409]].map(([x,y])=>dot(x,y,5,'#d7dce3')).join(''))],
+ f:both('<circle cx="140" cy="310" r="7" fill="none" stroke="#ffcf33" stroke-width="4"/>'),
+ p:'<g transform="rotate(-24 250 470)"><rect x="300" y="456" width="180" height="20" fill="#8a5233"/><path d="M330 456v20M356 456v20M382 456v20M408 456v20M434 456v20" stroke="#e6d3bd" stroke-width="3"/><path d="M474 448h44v36h-44z" fill="#25103a"/><path d="M300 440q-40-26-70 0-34-14-60 6-26 40 10 62 50 14 70-10 34 10 50-12z" fill="#12b5d0"/><path d="M190 466h290" stroke="#fff" stroke-width="3"/><rect x="214" y="452" width="12" height="28" rx="4" fill="#25103a"/><rect x="250" y="452" width="12" height="28" rx="4" fill="#25103a"/></g>'+hand(386,416)})},
+act:{role:'The mime',says:'(He is trapped in an invisible box.)',move:'shake',art:guy({band:'#d42a2a',brow:'worry',eyes:'wide',mouth:'ooh',skin:'#fbf8ff',
+ t:[top_('#fff','#e6e0ee'),both(fl('M58 440q60-30 192-30v18q-130 0-200 30zM48 476q70-30 202-30v18q-140 0-206 30z',INK))+fl('M206 376q44 34 88 0l6 18q-50 34-100 0z',INK)+both(ln('M162 394l10 106','#d42a2a',14))],
+ f:both(dot(172,312,15,'#ff9db0')+ln('M200 300v10',INK,5)),
+ p:both('<g fill="#fff" stroke="#25103a" stroke-width="4" stroke-linejoin="round"><path d="M50 350q-2-12 8-12t10 12v-18q0-11 9-11t9 11v-4q0-11 9-11t9 11v10q1-9 9-9t8 10v36l12-12q10-6 13 4l-24 44q-8 12-26 12H78q-24 0-28-30z"/><path d="M68 350v18M86 336v30M104 338v28"/></g>')+ln('M36 310V250M36 310h-12M464 310V250M464 310h12','#fff',5)})}
+};
 let control=saved.control==='tap'?'tap':'tilt';
-const save=()=>store.set({cat:cat.id,secs,sound,control,hero:hero.id,format,names,won,turns});
+const save=()=>store.set({cat:cat.id,secs,sound,control,format,names,won,turns});
 const team=i=>names[i].trim()||DEFAULTS[i];
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hits=t=>t.filter(l=>l.ok).length;
@@ -399,6 +406,11 @@ $('presets').innerHTML=`<button class="btn" data-step="-5" aria-label="5 seconds
 function drawSetup(){
   document.body.style.setProperty('--cat',cat.c);
   $('cat-'+cat.id).checked=true;
+  const look=LOOKS[cat.id];
+  if($('guy').dataset.look!==cat.id){
+    $('guy').dataset.look=cat.id;$('guy').setAttribute('class',look.move);$('hero').innerHTML=look.art;$('role').textContent=look.role;$('says').textContent=look.says;
+    $('scene').setAttribute('aria-label','A guy dressed as '+look.role.toLowerCase()+', wearing a headband that holds the '+cat.name+' card');
+  }
   $('sign').textContent=cat.name;
   $('sign').setAttribute('font-size',Math.min(62,600/cat.name.length));
   $('secs').value=secs;$('dur').textContent=fmt(secs);
@@ -421,13 +433,6 @@ $('formats').onchange=e=>{format=+e.target.value;save();drawSetup();beep(520,.08
 [0,1].forEach(i=>{const n=$('name'+i);n.oninput=()=>{names[i]=n.value;save();drawSetup()};n.onblur=()=>{names[i]=team(i);n.value=names[i];save();drawSetup()}});
 $('endmatch').onclick=()=>{turns=[];save();drawSetup();$('start').focus()};
 $('resetwins').onclick=()=>{won=[0,0];save();drawSetup();$('start').focus()};
-$('heroes').innerHTML=HEROES.map(x=>`<button id="hero-${x.id}" title="${x.name}" aria-label="${x.name}"><svg viewBox="118 186 264 204" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${x.art}</svg></button>`).join('');
-function drawHero(){
-  $('hero').innerHTML=hero.art;$('scene').setAttribute('aria-label',hero.name+', wearing a headband that holds a card with the chosen category');
-  HEROES.forEach(x=>$('hero-'+x.id).setAttribute('aria-pressed',x===hero));
-}
-HEROES.forEach(x=>$('hero-'+x.id).onclick=()=>{hero=x;save();drawHero();beep(520,.08)});
-drawHero();
 $('controls').onclick=e=>{const c=e.target.dataset.ctl;if(c){control=c;save();drawSetup();beep(520,.08)}};
 const narrow=matchMedia('(max-width:820px)'),crop=()=>document.querySelector('.poster>svg').setAttribute('preserveAspectRatio',narrow.matches?'xMidYMin slice':'xMidYMax slice');
 narrow.onchange=crop;crop();
