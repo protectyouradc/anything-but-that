@@ -528,19 +528,24 @@ $('fullclose').onclick=closeHelp;
 if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)all('[data-full]').forEach(b=>b.remove()); // already opened from the Home Screen
 
 /* Tilt: how far the screen leans toward the ceiling (+) or the floor (-), in degrees.
-   It uses only the up/down part of the phone's direction, so any way of holding it works. */
+   It uses only the up/down part of the phone's direction, so any way of holding it works.
+   Foreheads slope, so tilts are measured from rest: how this player holds the phone, learned as they play. */
 const tilting=()=>touch&&control==='tilt';
-const UPRIGHT=25,TILTED=45;
-let lean=0,seen=0,steady=0,armed=false,readyT=0,byTilt=false,listening=false,wake=null;
+const HOLD=42,UPRIGHT=22,TILTED=38,MAXREST=35;
+let lean=0,rest=0,backAt=0,seen=0,steady=0,armed=false,readyT=0,byTilt=false,listening=false,wake=null;
 function onTilt(e){
   if(e.beta==null||e.gamma==null)return;
   const r=Math.PI/180,z=Math.cos(e.beta*r)*Math.cos(e.gamma*r),now=performance.now();
   const deg=Math.asin(Math.max(-1,Math.min(1,z)))/r;
-  lean=seen?lean*.5+deg*.5:deg;seen=now;
-  const up=Math.abs(lean)<UPRIGHT;
-  if(mode==='ready'&&tilting()){if(!up)steady=0;else if(!steady)steady=now;else if(now-steady>600)return countdown()}
-  if(up)armed=true; // must come back upright between answers
-  if(mode==='play'&&tilting()&&armed&&!lock&&Math.abs(lean)>TILTED){armed=false;answer(lean<0,true)}
+  const gap=seen?Math.min(now-seen,200):0;
+  lean=seen?lean+(deg-lean)*(1-Math.exp(-gap/40)):deg;seen=now; // same smoothing on fast and slow sensors
+  if(mode==='ready'&&tilting()){if(Math.abs(lean)>HOLD)steady=0;else if(!steady)steady=now;else if(now-steady>800)return countdown()}
+  if(mode==='count'&&Math.abs(lean)<HOLD)rest=lean;
+  let off=lean-rest;
+  if(mode==='play'&&Math.abs(off)<UPRIGHT+8)rest+=off*(1-Math.exp(-gap/1500)); // follow slow drift, not nods
+  rest=Math.max(-MAXREST,Math.min(MAXREST,rest));off=lean-rest;
+  if(Math.abs(off)>UPRIGHT)backAt=0;else if(!backAt)backAt=now;else if(now-backAt>100)armed=true; // must settle back between answers
+  if(mode==='play'&&tilting()&&armed&&!lock&&Math.abs(off)>TILTED){armed=false;backAt=0;answer(off<0,true)}
 }
 function noTilt(){
   clearTimeout(readyT);if(mode!=='ready')return;
@@ -548,15 +553,15 @@ function noTilt(){
   $('ways').hidden=true;$('usetap').hidden=false;
 }
 async function ready(){
-  seen=steady=0;armed=false;show('ready');
+  seen=steady=rest=backAt=0;armed=false;show('ready');
   $('readyhead').textContent='Phone to your forehead';$('readytext').textContent='Hold it sideways with the screen facing your friends. The countdown starts by itself.'+(game==='hot'?' The topic is '+cat.name+'.':'');
   $('ways').hidden=false;$('usetap').hidden=true;
   const D=window.DeviceOrientationEvent;
   if(!D)return noTilt();
   try{
     if(D.requestPermission){if(await D.requestPermission()!=='granted')return noTilt()} // iPhone and iPad ask first
-    else{await document.documentElement.requestFullscreen?.();await screen.orientation?.lock?.('landscape')}
-  }catch{if(D.requestPermission)return noTilt()}
+    else(async()=>{try{await document.documentElement.requestFullscreen?.();if(mode==='ready'||mode==='count')await screen.orientation?.lock?.('landscape')}catch{}})();
+  }catch{return noTilt()}
   if(mode!=='ready')return;
   if(!listening){listening=true;addEventListener('deviceorientation',onTilt)}
   clearTimeout(readyT);readyT=setTimeout(()=>{if(!seen)noTilt()},1500);
